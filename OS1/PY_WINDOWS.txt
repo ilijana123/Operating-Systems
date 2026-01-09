@@ -1,0 +1,163 @@
+
+<--------------------------------------Zadaca so tel broj od reseni ispitni---------------------------------------------------------------->
+#!/bin/python
+import sys
+
+imenik = {}
+imenik2 = {}
+imenik3 = {}
+
+if len(sys.argv) < 2:
+    print("Premalku argumenti\n")
+    sys.exit(1)
+
+file_name = sys.argv[1]
+
+with open(file_name, "r") as dat:
+    for line in dat:
+        parts = line.strip().split(" ")
+        broj = parts[1]
+        ime_prezime = f"{parts[2]} {parts[3]}"
+        imenik[broj] = ime_prezime
+        imenik2[ime_prezime] = broj
+        imenik3[broj] = ime_prezime
+
+N = len(sys.argv)
+i = 2
+
+while i < N:
+    naredba = sys.argv[i]
+    if naredba == "1":
+        if i + 1 < N:
+            broj = sys.argv[i + 1]
+            if broj in imenik:
+                print(imenik[broj])
+            else:
+                print("Telefonskiot br ne postoi")
+        else:
+            print("Nema dovolno argumenti za komanda 1")
+            sys.exit(1)
+    elif naredba == "2":
+        if i + 1 < N:
+            ime_prezime = sys.argv[i + 1]+" "+sys.argv[i+2]
+            if ime_prezime in imenik2:
+                print(imenik2[ime_prezime])
+            else:
+                print("Ime i prezime ne postoat")
+        else:
+            print("Nema dovolno argumenti za komanda 2")
+            sys.exit(1)
+    elif naredba == "3":
+        for broj, ime_prezime in imenik.items():
+            print(f"{broj} {ime_prezime}")
+    else:
+        break
+
+    i += 2
+
+
+<------------------TEKST I GRANICNICI------------------------------------>
+
+import re
+import sys
+
+if __name__ == '__main__':
+    # Проверка на бројот на аргументи од командната линија
+    if len(sys.argv) < 3:
+        print("Потребни се најмногу 2 аргументи: python скрипта.py Дат1.txt Дат2.txt")
+        sys.exit(1)
+
+    # Земи ги имињата на датотеките од аргументите
+    dat1 = sys.argv[1]
+    dat2 = sys.argv[2]
+
+    # Читање на паровите од првата датотека
+    with open(dat1, 'r') as file1:
+        pairs = [line.strip().split() for line in file1]
+        print(pairs)
+    # Читање на текстот од втората датотека
+    with open(dat2, 'r') as file2:
+        text = file2.read()
+
+        #3 pati kje vrti programata za sekoj pair
+    for i in range(0,len(pairs)):
+        sentence = re.findall(fr'{pairs[i][0]}.*{pairs[i][1]}',text)
+        print(sentence)
+
+
+<--------------------------VALUTI-------------------------------->
+
+import re
+import sys
+
+#!/python3/py
+#kolku valuti sme nasle i koi bile tie.
+#sumata na sekoi od valutite, $ 12.242 + $ 3.35421 -> suma, suma na rp
+#sumata celosna na site VO DENARI
+
+sumdollars=0
+list = ['$','$','CHF','evro']
+
+def extract(file_name):
+    # list = ['$','kn','kr']
+    global sumdollars
+    with open(file_name, 'r') as file:
+        sodrzina = file.read()
+        currencies = re.findall(r'\$ \d+\.\d+|CHF \d+\.\d+',sodrzina)
+
+        for curr in currencies:
+            if str(curr).__contains__("$"):
+                sumdollars+=float(str(curr).split(" ")[1])
+            #dopraj te za doma za site drugi currencies
+        print(currencies)
+        #$ 12.23 $ 2314.43 CHF 34234.43 za doma
+        #evro 34.423
+
+if __name__ == "__main__":
+    for file_name in sys.argv[1:]:
+        extract(file_name)
+
+    denari =0
+    denari = denari + sumdollars*55.4
+    # denari = denari + chfsuma * 20.34
+    print(denari)
+
+
+
+<---------------------KOMANDI I ARGUMENTI--------------->
+import sys
+
+naredbi = {}
+
+if len(sys.argv) < 3:
+    print("Ve molam vnesete validni argumenti")
+    sys.exit(1)
+
+file1 = sys.argv[1]
+file2 = sys.argv[2]
+
+def dodadi_naredba(naredba, argumenti):
+    if naredba not in naredbi:
+        naredbi[naredba] =['-e']+argumenti
+    else:
+        naredbi[naredba].extend(argumenti)
+
+with open(file1, "r") as dat1:
+    for line in dat1:
+        parts = line.strip().split()
+        if parts:
+            naredba = parts[0]
+            argumenti = parts[1:]
+            dodadi_naredba(naredba, argumenti)
+
+with open(file2, "r") as dat2:
+    for line in dat2:
+        parts = line.strip().split()
+        if parts:
+            naredba = parts[0]
+            argumenti = parts[1:]
+            if naredba in naredbi:
+                dodadi_naredba(naredba, argumenti)
+
+for naredba, argumenti in naredbi.items():
+    print(f"{naredba} {' '.join(argumenti)}")

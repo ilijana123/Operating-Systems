@@ -1,0 +1,83 @@
+ZADACA 2 (threads-nitki):
+
+#include <pthread.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <unistd.h>
+#include <sys/types.h>
+
+
+char ime[30];
+void *prebaraj(void *t);
+char datoteka[1000];
+int bukvi[26];
+
+int main(int argc, char *argv[])
+{
+    	int i, j;
+	char c;
+	pthread_t nitki[26];
+
+	scanf( "%s", ime); //ime na datotekata
+	FILE *f;
+	f= fopen(ime, "r");
+	i=0;
+	while(c=fgetc(f) != EOF)
+	{
+        datoteka[i]=c;
+        i++;
+	}
+	datoteka[i]='null';
+	fclose(f);
+
+
+	pid_t dete_proces = fork();
+	
+if(dete_proces == 0){
+	for(j=0; j<26; j++)
+	{
+		pthread_create(&nitki[j], NULL, prebaraj, (void*)&j);
+	}
+	for(j=0; j<26; j++)
+	{
+		pthread_join(nitki[j], NULL);
+	}
+	//sega se zavrsheni nitkite
+}
+else  //roditel
+{
+    	for(j=0; j<26; j++)
+    	{
+    	    printf("Bukvata %c se pojavuva %d pati.\n", 'a'+j, bukvi[j]);
+    	}
+    	pthread_exit(NULL);
+	wait(NULL);
+}
+
+return 0;
+}
+
+void  *prebaraj (void *t)
+{
+    	int k;
+    	int pojavuvanja=0;
+	int i=*((int*)t);
+
+	FILE *f = fopen(ime, "r");
+	for(k=0; datoteka[k] != 'null'; k++)
+	{
+		if(isalpha(datoteka[k]))
+        {
+            if((datoteka[k]).tolower() == ('a'+i))
+                pojavuvanja++;
+        }
+	}
+	bukvi[i-1]=pojavuvanja;
+
+	fclose(f);
+	pthread_exit(NULL);
+}
+
+
+
+

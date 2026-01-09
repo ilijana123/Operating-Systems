@@ -1,0 +1,44 @@
+#include <stdio.h>
+#include <unistd.h>
+#include <sys/wait.h>
+#include <sys/types.h>
+#include <string.h>
+
+int main(int argc, char*argv[]){
+    pid_t child1;
+    pid_t child2;
+    child1=fork();
+    child2=fork();
+    int time;
+    int seconds=0;
+    if(argv[1] && argv[2]){ //proveri dali ima barem eden argument na vlez
+    if(child1==0) { //dokolku dete 1 proces ima vrednost nula zapocni (odnosno ne e zapocnat) proces so exec na comanda
+        execvp(argv[1], &argv[1]);
+        printf("neuspesen povik kaj proces dete1 \n");
+    }
+    
+    if(child2==0){ //dokolku dete 2 proces ima vrednost nula zapocni (odnosno ne e zapocnat) proces so exec na comanda
+        execvp(argv[2], &argv[2]);
+        printf("neuspesen povik kaj proces dete2 \n");
+    }
+    if(child1!=0 && child2!=0) { //dokolku nema zapocnato deca procesi, zapocni tatko proces koj gi sodrzi deca procesite i zapocni gi deca procesite
+    long child[]={child1,child2};
+    for (int i=0; i<2; i++){
+        while(waitpid(child[i],NULL, WNOHANG)==0) // ne chekaj promena na deca procesi izvrshi go vtoroto dete proces
+        {
+            if(child[i]==child2){ // ako listata deca stignala do dete 2, neka spie 1 sekunda i neka pocna da broi kolku sekundi pocnalo da se izvrsuva posle dete1
+                sleep(1);
+                seconds++;
+            }
+        }
+    }
+
+    }
+    time=seconds;
+    printf("Naredbata %s zavrsi pobrzo za %d sekundi od naredbata %s",argv[1],time,argv[2]);
+    }
+    else {
+    printf("Vnesi dve komandi");
+    return 1;
+    }
+}

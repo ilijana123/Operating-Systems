@@ -1,0 +1,75 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <sys/types.h>
+#include <sys/stat.h>
+#include <sys/shm.h>
+#include <unistd.h>
+#include <fcntl.h>
+#include <string.h>
+
+int main(int argc, char *argv[])
+{
+    //zemam tipot da mi e 0, 1 ili 2
+    int tip = atoi(argv[1]);
+    char *mem;
+    key_t kluc=atoi(argv[2]); //ok?
+    int shmid, i;
+    pid_t dete;
+    char poraka[255];
+
+    shmid=shmget(kluc, 1000, IPC_CREAT|0x666);
+    if(shmid <= 0)
+    {
+        printf("Nema pristap\n");
+        return 0;
+    }
+
+    dete = fork();
+
+    if(dete==0)//dete-proces
+    {
+        mem=shmat(shmid, NULL, 0);
+        if(mem==NULL)
+        {
+            printf("Ne se prikaci..\n");
+            return 0;
+        }
+
+        if(tip==0)
+        {
+		 scanf("%s", poraka); //ok?? i dali treba da se dodade null??
+            poraka[strlen(poraka)+1]='1'; //signalizacija
+            strncpy(mem, poraka, strlen(poraka)+1);
+        }
+
+        if(tip==1)
+        {
+            char pom[255]; 
+            int j;
+            for(j=0; j<255; j++)
+            {
+                pom[i]='0';
+            }
+            strcpy(mem, pom); //ok??
+        }
+
+        if(tip==2)
+        {
+            if(/*dali poslednoto e 1*/) //???kako
+            {
+                //da se trgne taa edinica?
+                printf("%s", mem);
+            }
+        }
+		
+	   shmdt(mem); //dali treba da se otkaci??
+    }
+
+    else //roditel
+    {
+        wait(NULL);
+    }
+
+    shmctl(shmid, IPC_RMID, 0);//dealociranje ovde da stoi??
+    return 0;
+}

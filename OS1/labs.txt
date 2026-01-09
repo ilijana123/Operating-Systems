@@ -1,0 +1,278 @@
+Задача 1. Да се започне процес за firefox програмот и да се најде неговото процесно ID. Потоа, 
+користејќи го тоа ID да се убие процесот 
+
+1. firefox & 
+foo=$!
+echo "$foo"
+kill PID
+
+&-startuvanje proces(komanda, zadaca) vo pozadina
+
+Задача 2. Користејќи ја grep наредбата, да се најдат сите .c датотеки во тековниот 
+директориум. 
+
+2.ls | grep '\.c$'
+
+Задача 3: Да се искористи датотеката vezba12.txt која содржи контакт информации за ФЕИТ. Да се 
+искористи наредбата SED за да се најдат сите валидни е-маил адреси и да се цензурираат 
+податоците од е-маил адресите пред знакот @. Пример е зададен подолу. Да се внимава дека 
+треба да се најдат валидните е-маил адреси. 
+Important e-mail addresses 
+Official contact email: contact@feit.ukim.edu.mk 
+Dean’s Office contact email: deans.office@feit.ukim.edu.mk 
+Dean’s Office Assistant: tehsekretar@feit.ukim.edu.mk 
+Public Information Coordinator: informacii@feit.ukim.edu.mk 
+Library: biblio@feit.ukim.edu.mk 
+Web Administrator: webadmin@feit.ukim.edu.mk
+ 
+Резултат од цензурирањето: 
+Important e-mail addresses 
+Official contact email: ?@feit.ukim.edu.mk 
+Dean’s Office contact email: ?@feit.ukim.edu.mk 
+Dean’s Office Assistant: ?@feit.ukim.edu.mk 
+Public Information Coordinator: ?@feit.ukim.edu.mk 
+Library: ?@feit.ukim.edu.mk 
+Web Administrator: ?@feit.ukim.edu.mk 
+
+
+3. 
+grep "[A-Za-z0-9\.]*@feit\.ukim\.edu\.mk" vezba12.txt | 
+sed -E 's/[a-zA-Z0-9._%-+]*@/?@/g'  vezba12.txt
+
+
+Za cas
+Задача 1. Да се искористи датотеката vezba11.txt која содржи информации за име презиме и 
+поени од три тестови. Да се напише AWK наредба за подготвување на извештај во следниов 
+формат:
+<Tom Soer> 14.6667 
+<Joe Dimagio> 13 
+<Maria Curie> 15 
+<Fred Flinstons> 13.3333 
+<Carlos Little> 12.6667 
+<Phuong Thong> 15.6667 
+<Enrique Lopez> 13 
+<Nancy Druid> 15 
+
+1.awk '{print "<" $1" "$2 "> " ($3+$4+$5)/3}' vezba11.txt
+
+Задача 2: 
+Да се напише SHELL скрипта која како аргумент од командна линија добива име на влезна 
+датотека. Доколку не се прати аргумент на командна линија, тогаш се пребарува датотека со име 
+„naredbi.txt“ во тековниот директориум и неговите поддиректориуми и доколку се најде, тогаш се 
+копира таа датотека во тековниот директориум (доколку истата не е во тековниот директориум). 
+Доколку се најде датотеката, тогаш се печати нејзината содржина на екран, инаку се печати 
+порака дека датотеката не е пронајдена.
+
+2.
+if [ -z $1 ]; then
+file=$(find . -name naredbi.txt -print -quit)
+if [ -z $file ]; then
+echo "Datotekata naredbi.txt ne e pronajdena"
+else
+ cp $file /home/ilijana
+ cat $file 
+fi
+else
+cat $1
+Fi
+
+
+Задача 3: 
+Да се напише Python скрипта која добива низа од аргументи од командна линија. Скриптата мора 
+да се повика со најмалку два аргументи, инаку се печати порака за грешка. Скриптата треба да ги 
+измине аргументите и да направи замена на првиот со последниот, вториот со претпоследниот и 
+т.н. Доколку аргументите што се заменуваат се исти (истиот збор) тогаш да не се прави замена. 
+Замената се враќа назад во датотеките. 
+
+3.
+#!/bin/python
+import sys
+import re
+if 2 >len(sys.argv):
+        print("error")
+        exit() #da zavrshi cel askritpa
+
+    for index in range(1,int(len(sys.argv)/2)):
+        if sys.argv[index] == (sys.argv[len(sys.argv)-index]):
+            continue
+        else:
+            temp = sys.argv[index]
+            sys.argv[index] = sys.argv[len(sys.argv)-index]
+            sys.argv[len(sys.argv)-index] = temp
+
+
+    print(sys.argv[1:])
+
+Задача 1. 2. Да се напише програма во C која како аргумент од командна линија добива 
+име на влезна текстуална датотека. Програмата треба да го најде бројот на букви 
+(неправејќи разлика помеѓу мали и големи букви) кои се појавуваат во датотека од 
+најмногу 1000 знаци. Пребарувањето се прави така што главниот процес креира две деца 
+процеси и на истите им ја праќа содржината на датотеката како низа од знаци (нул 
+терминирана). Првото дете ги пребарува согласките, додека пак второто дете ги пребарува 
+самогласките во низата од знаци. Родител процесот ги чека двата деца процеси да завршат 
+со работа. На крај од извршувањето на деца процесите, на екран печатат колку пати се 
+појавуваат согласките и самогласките соодветно.
+#include <stdio.h>
+#include <unistd.h>
+#include <signal.h>
+#include <sys/wait.h>
+#include <stdlib.h>
+#include <string.h>
+#include <ctype.h>
+#include <string.h>
+int samoglaska(char c)
+{
+    if(c=='a' || c=='e' || c=='i' || c=='o' || c=='u')
+    {
+        return 1;
+    }
+    else
+    {
+        return 0;
+    }
+}
+int soglaska(char c)
+{
+    if(isalpha(c))
+    {
+        if(samoglaska(c)==1)
+        {
+            return 1;
+        }
+        else
+        {
+            return 0;
+        }
+    }
+    else
+    {
+        return -1;
+    }
+
+}
+int main(int argc, char* argv[])
+{
+    FILE *pok1,*pok2;
+    pok1=fopen("tekst1.txt","r");
+    pok2=fopen("tekst1.txt","r");
+    pid_t dete[2];
+    int i=0;
+    int x=0;
+    int y=0;
+    for(i=0; i<2; i++)
+    {
+        dete[i]=fork();
+        if(dete[i]==0)
+        {
+            break;
+        }
+    }
+    if(i==0)
+    {
+        
+        char niza1[100];
+        while(fgets(niza1,100,pok1))
+        {
+            for(int k=0; k<strlen(niza1); k++)
+            {
+                printf("%c",niza1[k]);
+                if(samoglaska(tolower(niza1[k]))==1)
+                {
+                    x++;
+                }
+            }
+        }
+        
+        printf("Nizata ima %d samoglaski\n",x);
+    }
+    if(i==1)
+    {
+        char niza2[100];
+        while(fgets(niza2,100,pok2))
+        {
+            for(int k=0; k<strlen(niza2); k++)
+            {
+                if(soglaska(tolower(niza2[k]))==0)
+                {
+                    y++;
+                }
+            }
+            
+        }
+        printf("Nizata ima %d soglaski\n",y);
+    }
+    if(i==2)
+    {
+        wait(NULL);
+        wait(NULL);
+        printf("Zdravo, jas sum roditel procesot, gi cekam decata da zavrsat\n");
+    }
+
+    return 0;
+}
+
+. Да се напише програма која ќе дозволи внесување на К наредби од тастатура 
+кои треба да се извршат. Секоја од К наредбите има по 3 аргументи (дополнителни) кои 
+треба да се пратат како аргументи од командна линија кои исто така се внесуваат заедно 
+со наредбата. Главната програма, за секоја наредба која треба да се изврши, креира 
+посебен дете процес преку кој се извршува наредбата. На секое дете процес, родителот му 
+ја испраќа наредбата која треба да ја изврши (заедно со трите дополнителни аргументи) и 
+му испраќа случаен број Т. Дете процесот треба да заспие Т секунди пред да ја изврши 
+наредбата што му ја испраќа родител процесот. Родител процесот ги чека сите деца 
+процеси да завршат па потоа печати на екран дека и тој завршува. 
+Генерирањето на случајниот број Т да се прави со помош на rand() функцијата и stdlib.h 
+библиотеката 
+Спиењето да се прави со помош на sleep(T) функцијата. 
+
+
+
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <unistd.h>
+#include <sys/wait.h>
+#include <time.h>
+#include <string.h>
+
+int main() 
+{
+    int K;
+    printf("Vnesi go brojot na komandi koi treba da se izvrsat: ");
+    scanf("%d", &K);
+    getchar();
+    char c;
+    char command[100];
+    char arg1[100], arg2[100], arg3[100];
+    pid_t pid[K];
+    int status;
+    int i=0;
+   
+    for(i=0;i<K;i++)
+    {
+        printf("Vnesi ja %d komanda: \n", i + 1);
+        scanf("%s",&command);
+        printf("Vnesi go prviot argument za komanda %d: \n", i + 1);
+        scanf("%s", &arg1);
+        printf("Vnesi go vtoriot argument za komanda%d: \n", i + 1);
+        scanf("%s", &arg2);
+        printf("Vnesi go tretiot argument za komanda %d: \n", i + 1);
+        scanf("%s", &arg3);
+        pid[i] = fork();
+        srand(time(NULL));
+        if (pid[i] == 0) 
+        {
+            int T = rand()%10 + 1;
+            printf("Deteto %d ja izvrsuva komanda %d posle spienje od %d sekundi\n", getpid(), i + 1, T);
+            sleep(T);
+            execlp(command,command,arg1,arg2,arg3,NULL);
+            printf("%s",command);
+            exit(0);
+        }
+    }
+    for (i = 0; i < K; i++) 
+    {
+        wait(NULL);
+    }
+    printf("Site deca procesi se zavrseni\n");
+    return 0;
+}

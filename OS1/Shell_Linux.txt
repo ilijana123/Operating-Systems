@@ -1,0 +1,218 @@
+<-------------Kolokviumska------------->
+#!/bin/bash
+
+dali=$(echo $1 | grep .py3)
+dat=""
+zbor=""
+
+if [ -z "$dali" ] 
+then
+dat="prva.py3"
+zbor=$1
+shift
+else
+dat=$1
+zbor=$2
+shift
+shift
+fi
+kolku=0
+for d in $@
+do
+k=$(python3 $dat $zbor f $d)
+kolku=$(expr $kolku + $k)
+done
+echo $kolku
+
+
+<-----------Kolokviumska--------->
+
+
+#!/bin/sh
+imenici=$(ls | grep '\.vcf$')
+kolku=$(ls | grep '\.vcf$'| wc -l)
+if [ $kolku -gt 1 ]
+then
+    prv=$(echo $imenici | head -1)
+    imenici=$(echo $imenici | sed '1d')
+fi
+for imenik in $imenici
+do
+    cat "$imenik" >> "$prv"
+done
+
+imenici=$prv
+$(python3 ./3kolok.py3 $prv)
+
+
+
+<-------Kolok2023---------->
+#!/bin/bash
+
+dali=$(echo $1 | grep .py3)
+dat=""
+zbor=""
+
+if [ -z "$dali" ] 
+then
+dat="prva.py3"
+zbor=$1
+shift
+else
+dat=$1
+zbor=$2
+shift
+shift
+fi
+kolku=0
+for d in $@
+do
+k=$(python3 $dat $zbor f $d)
+kolku=$(expr $kolku + $k)
+done
+echo $kolku
+
+
+<-------Kolokviumska----->
+
+#!/bin/sh
+imenici=$(ls | grep '\.vcf$')
+kolku=$(ls | grep '\.vcf$'| wc -l)
+if [ $kolku -gt 1 ]
+then
+    prv=$(echo $imenici | head -1)
+    imenici=$(echo $imenici | sed '1d')
+fi
+for imenik in $imenici
+do
+    cat "$imenik" >> "$prv"
+done
+
+imenici=$prv
+$(python3 ./3kolok.py3 $prv)
+
+
+
+<-----Kolokviumska----->
+
+#!/bin/bash
+d1=''
+d2=''
+if [ $# -eq 0 ]; then
+    exit "poraka za greska"
+elif  [ $# -eq 1 ]; then
+    d1=$1
+    da='.'
+else 
+    d1=$1
+    d2=$2
+fi
+if [ $d1 -e $d2 ]; then
+    d2='.'
+dat1=$(cat $dat1 | grep '\.txt$' |head-1)
+dat2=$(cat $dat2 | grep '\.txt$' | head-1)
+echo $(python3 4kolok.py3 $dat1 $dat2)
+
+
+
+<---------Kolok----------------->
+
+#!/bin/bash
+files1=`ls *.txt`
+files=""
+for file in $files1
+do
+    number=`wc -w $file | awk '{print $1}'
+if [ number -lt 1000]; then
+    echo "$file-$number"
+    files="$files $file"
+    echo $(python3 5kolok.py "$file")
+fi
+done
+echo $(python3 5kolok.py $files)
+
+
+<--------Kolokviumska----------->
+#!/bin/bash
+
+for dat in $@
+do
+    pom=$( find . -type f -name $dat)
+    if [ -n $pom ]
+    then
+        valid=$(cat $pom | grep -E '([0-2][1-9]|3[0-1])-(0[1-9]|1[0-2])-[0-9]{4}')
+        if [ -n $valid ]
+        then
+            rez=$(python3 kolok1.py3 $pom)
+            d="${dat}_out"
+            rez1=$(cat $d |awk '{print $1}' |uniq -u |wc -l)
+            echo "$dat $rez1"
+        fi
+    fi
+done
+
+
+
+
+
+<---------------Vezbi------------------>
+#! /bin/bash
+
+for datoteka in $@
+do
+dat="${datoteka}_new"
+cp $datoteka $dat
+done
+
+
+<-----------Vezbi---------------->
+#! /bin/bash
+if [ $# -eq 0 ]; then
+if [ "$1" = "1" ]; then
+echo "eden"
+elif [ "$1" = "2" ]; then
+echo "dva"
+elif [ "$1" = "3" ]; then
+echo "tri"
+else
+echo "greska"
+fi
+fi
+
+
+<--------Vezbi----------->
+#!/bin/bash
+d1=$(find / -name naredbi.txt)
+d2=$(find / -name vlez.txt)
+if [ -n $d1 ] && [ -n $d2 ]; then
+dd1=$(echo $d1 | head -1)
+dd2=$(echo $d2 | head -1)
+cp $dd1 .
+cp $dd2 .
+naredbi=$(perl1.plx naredbi.txt | vlez.txt)
+for n in $naredbi
+do
+echo $n >> izlez.txt
+done
+fi
+
+
+
+<-------------Junski ispit 2022-------->
+#!/bin/sh
+prvD=''
+vtorD=''
+if [ $# -eq 0 ] then
+exit 'poraka za greska'
+elif [ $# -eq 1 ] then
+prvD=$1
+vtorD='.'// $PWD
+else 
+prvD=$1
+vtorD=$2
+fi
+if [ $prvD -eq $vtorD ] then
+vtorD='.'// $PWD
+fi
+dat1 = $(ls -al $prvD | grep *.txt | head -1)
+dat2 = $(ls -al $vtorD | grep *.txt | head -1)

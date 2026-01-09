@@ -1,0 +1,1797 @@
+Да се напише SHELL скрипта која ги листа сите датотеки од тековниот директориум. Потоа, зема две по 
+две датотеки од листата датотеки и ги праќа како влезни аргументи на повикот на PERL скриптата од 
+задача 1. Резултатот од секој повик на PERL Скриптата се запишува во датотека креирана од спој на 
+имињата на двете датотеки кои се праќаат на PERL Скриптата, притоа се запишува во продолжение 
+(append).
+
+#!/bin/bash
+
+# Листање на датотеките во тековниот директориум
+files=($(ls))
+
+# Поминување низ листата датотеки по две по две
+for ((i=0; i<${#files[@]}; i+=2)) # znak # ni broi kolko el ima u nizu
+do
+  # Земање на две датотеки
+  file1=${files[$i]}
+  file2=${files[$((i+1))]}
+
+  # Креирање на име за излезната датотека
+  output_file="${file1}_${file2}_output.txt"
+
+  # Повик на PERL скриптата од задача 1 со две датотеки како влезни аргументи
+  perl_script_output=$(perl script1.pl "$file1" "$file2")
+
+  # Запишување на излезот од PERL скриптата во излезната датотека
+  echo "$perl_script_output" >> "$output_file"
+done
+
+
+Да се напише програма во C која работи со процеси и нитки. Главната програма (родител процесот) 
+треба да креира дете процес, на кого ќе му прати низа од 100 цели броеви. Дете процесот најпрво треба 
+да ја пополни низата од 100 цели броеви со нули. Потоа, дете процесот треба да креира N нитки (N се 
+внесува од тастатура во родител процесот), притоа на секоја нитка дете процесот и испраќа (како 
+аргумент) случаен позитивен цел број „К“ (најмногу 500). Секоја нитка прави „К“ промени во низата и 
+потоа завршува со работа. Секоја една промена во низата значи случајно одбирање на еден елемент од 
+низата и менување на неговата вредност. Првата половина од нитките ја менуваат вредноста на 
+елементот со зголемување на неговата вредност за 1, додека пак втората половина на нитките ја 
+намалуваат вредноста на елементот за 1. Откако ќе завршат со работа сите нитки, главната нитка (дете 
+процесот) печати на екран колку елементи од низата ја имаат променето својата вредност (т.е. не се 
+повеќе нула). Родител процесот завршува откако дете процесот ќе заврши. Генерирањето на случајни 
+броеви се прави со помош на функцијата rand( ). 
+БОНУС: Проверката колку елементи од низата ја имаат променето својата вредност да ја прави родител 
+процесот.
+
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <pthread.h>
+#include <unistd.h>
+
+#define ARRAY_SIZE 100
+
+int array[ARRAY_SIZE];
+
+// Структура за пренос на параметри на нитката
+typedef struct {
+    int* array;
+    int K;
+} ThreadParams;
+
+// Функција која прави промени во низата
+void* modifyArray(void* params) {
+    ThreadParams* threadParams = (ThreadParams*)params;
+    int K = threadParams->K;
+    int* array = threadParams->array;
+
+    for (int i = 0; i < K; i++) {
+        int index = rand() % ARRAY_SIZE; // Случаен избор на индекс
+        if (i < K / 2) {
+            array[index]++; // Зголеми вредност за 1 за првата половина од нитките
+        } else {
+            array[index]--; // Намали вредност за 1 за втората половина од нитките
+        }
+    }
+
+    pthread_exit(NULL);
+}
+
+int main() {
+    srand(time(NULL));
+
+    // Креирање на дете процес
+    pid_t child_pid = fork();
+
+    if (child_pid < 0) {
+        fprintf(stderr, "Грешка при креирање на дете процес\n");
+        return 1;
+    } else if (child_pid == 0) {
+        // Дете процес
+
+        // Пополнување на низата со нули
+        for (int i = 0; i < ARRAY_SIZE; i++) {
+            array[i] = 0;
+        }
+
+        int N;
+        printf("Внесете број на нитки (N): ");
+        scanf("%d", &N);
+
+        // Креирање на нитки
+        pthread_t threads[N];
+        ThreadParams threadParams = {array, 500};
+
+        for (int i = 0; i < N; i++) {
+            pthread_create(&threads[i], NULL, modifyArray, (void*)&threadParams);
+        }
+
+        // Чекање на завршување на сите нитки
+        for (int i = 0; i < N; i++) {
+            pthread_join(threads[i], NULL);
+        }
+
+        // Пребројување на елементите со променета вредност
+        int modifiedCount = 0;
+        for (int i = 0; i < ARRAY_SIZE; i++) {
+            if (array[i] != 0) {
+                modifiedCount++;
+            }
+        }
+
+        printf("Број на елементи со променета вредност: %d\n", modifiedCount);
+
+        exit(0);
+    } else {
+        // Родител процес
+        wait(NULL); // Чекање на завршување на дете процесот
+    }
+
+    return 0;
+}
+
+
+Да се напише PYTON скрипта која како аргументи од командна линија добива имиња на датотеки. 
+Скриптата треба да проверува две по две датотеки (секоја датотека со секоја останата датотека) и да 
+споредува колку исти Хаштагови има (збор составен со букви и бројки кој започнува со специјалниот 
+знак #). Истите Хаштагови и вкупниот број на Хаштагови се запишува во излезна датотека со име 
+креирано од спојување на имињата на двете датотеки кои што се споредуваат. На крај, на екран се 
+печати кој е најчесто користениот Хаштаг во сите датотеки.
+
+import sys
+import os
+import re
+from collections import Counter
+
+def extract_hashtags(text):
+    # Користиме регуларни израз за издвојување на Хаштаговите од текстот
+    return re.findall(r'\#\w+', text)
+
+def compare_hashtags(file1, file2):
+    # Отворање на датотеките и читање на содржините
+    with open(file1, 'r', encoding='utf-8') as f1, open(file2, 'r', encoding='utf-8') as f2:
+        content1 = f1.read()
+        content2 = f2.read()
+
+    # Издвојување на Хаштаговите од секоја датотека
+    hashtags1 = extract_hashtags(content1)
+    hashtags2 = extract_hashtags(content2)
+
+    # Споредба на Хаштаговите и пресметување на бројот на исти Хаштагови
+    common_hashtags = set(hashtags1) & set(hashtags2)
+    total_hashtags = Counter(hashtags1 + hashtags2)
+
+    # Запишување на резултатите во излезната датотека
+    output_filename = f"{os.path.splitext(file1)[0]}_{os.path.splitext(file2)[0]}_output.txt"
+    with open(output_filename, 'w', encoding='utf-8') as output_file:
+        output_file.write(f"Common Hashtags: {', '.join(common_hashtags)}\n")
+        output_file.write(f"Total Hashtags: {total_hashtags}\n")
+
+    return total_hashtags
+
+def main():
+    if len(sys.argv) < 3:
+        print("Ве молиме внесете најмалку две датотеки како аргументи.")
+        sys.exit(1)
+
+    files = sys.argv[1:]
+
+    # Споредба на Хаштаговите за секои две датотеки
+    total_hashtags_all_files = Counter()
+    for i in range(len(files)):
+        for j in range(i + 1, len(files)):
+            total_hashtags_all_files += compare_hashtags(files[i], files[j])
+
+    # Пронаоѓање на најчесто користениот Хаштаг
+    most_common_hashtag = total_hashtags_all_files.most_common(1)[0][0]
+
+    print(f"Најчесто користениот Хаштаг во сите датотеки е: {most_common_hashtag}")
+
+if __name__ == "__main__":
+    main()
+
+
+Да се напише PYTHON скрипта која како аргументи од командна линија добива листа од кориснички
+имиња. Секое корисничко име започнува со специјалниот знак „@“ а потоа следи листа од букви и 
+бројки. Невалидните имиња од командна линија да се игнорираат. Скриптата дозволува да бидат 
+внесени непознат број на имиња на датотеки од тастатура (прекинува кога ќе се внесе зборот „kraj“). 
+Скриптата прави статистика за секоја една датотека, притоа статистиката вклучува секое едно 
+корисничко име, во која линија од датотеката се појавува. Скриптата на екран ги печати (во секој ред 
+одделно) во кој ред било пронајдено корисничкото име (бројот на редот) и кои други кориснички имиња 
+биле пронајдени во истиот ред. 
+
+import sys
+import os
+import re
+from collections import Counter
+
+def extract_hashtags(text):
+    # Користиме регуларни израз за издвојување на Хаштаговите од текстот
+    return re.findall(r'\#\w+', text)
+
+def compare_hashtags(file1, file2):
+    # Отворање на датотеките и читање на содржините
+    with open(file1, 'r', encoding='utf-8') as f1, open(file2, 'r', encoding='utf-8') as f2:
+        content1 = f1.read()
+        content2 = f2.read()
+
+    # Издвојување на Хаштаговите од секоја датотека
+    hashtags1 = extract_hashtags(content1)
+    hashtags2 = extract_hashtags(content2)
+
+    # Споредба на Хаштаговите и пресметување на бројот на исти Хаштагови
+    common_hashtags = set(hashtags1) & set(hashtags2)
+    total_hashtags = Counter(hashtags1 + hashtags2)
+
+    # Запишување на резултатите во излезната датотека
+    output_filename = f"{os.path.splitext(file1)[0]}_{os.path.splitext(file2)[0]}_output.txt"
+    with open(output_filename, 'w', encoding='utf-8') as output_file:
+        output_file.write(f"Common Hashtags: {', '.join(common_hashtags)}\n")
+        output_file.write(f"Total Hashtags: {total_hashtags}\n")
+
+    return total_hashtags
+
+def main():
+    if len(sys.argv) < 3:
+        print("Ве молиме внесете најмалку две датотеки како аргументи.")
+        sys.exit(1)
+
+    files = sys.argv[1:]
+
+    # Споредба на Хаштаговите за секои две датотеки
+    total_hashtags_all_files = Counter()
+    for i in range(len(files)):
+        for j in range(i + 1, len(files)):
+            total_hashtags_all_files += compare_hashtags(files[i], files[j])
+
+    # Пронаоѓање на најчесто користениот Хаштаг
+    most_common_hashtag = total_hashtags_all_files.most_common(1)[0][0]
+
+    print(f"Најчесто користениот Хаштаг во сите датотеки е: {most_common_hashtag}")
+
+if __name__ == "__main__":
+    main()
+
+
+Да се напише SHELL скрипта која како аргумент добива листа од имиња на датотеки. SHELL скриптата 
+треба да ја повика повика Python Скриптата од првата задача онолку пати колку што има датотеки од 
+командна линија. При секој повик, на Python Скриптата (како аргументи) ја испраќа содржината на 
+соодветната датотека. Резултатот од повикот го запишува во истата датотека само во продолжение 
+(append).
+
+#!/bin/bash
+
+# Проверка дали има доволно аргументи
+if [ "$#" -eq 0 ]; then
+    echo "Ве молиме дадете листа од имиња на датотеки како аргументи."
+    exit 1
+fi
+
+# Листање на имињата на датотеките
+for file in "$@"; do
+    # Повик на Python скриптата и испраќање на содржината на датотеката
+    python script1.py "$(cat "$file")" >> "$file"
+    echo "Резултатот за $file е додаден во истата датотека."
+done
+
+
+
+Да се напише програма во C која работи со процеси и нитки. Главната програма (родител процесот) 
+треба да креира дете процес, на кого ќе му прати низа од 100 цели броеви. Дете процесот најпрво треба 
+да ја пополни низата од 100 цели броеви со нули. Потоа, дете процесот треба да креира N нитки (N се 
+внесува од тастатура во родител процесот), притоа на секоја нитка дете процесот ѝ испраќа (како 
+аргументи) два случајни броеви К1 и К2 кои што го кажуваат опсегот (долна и горна граница) на 
+елементи од низата за кои е задолжена нитката. Секоја нитка прави инкремент (зголемување на 
+вредноста за 1) на елементите од низата во опсег од К1 до К2 (секоја нитка има случајни сопствени 
+вредности за К1 и К2, притоа К1 секогаш треба да биде помал од К2). Откако ќе завршат со работа сите 
+нитки, главната нитка (дете процесот) печати на екран колку елементи од низата имаат преклопување 
+кај две или повеќе нитки во нивниот опсег (елементите од низата имаат вредност поголема од 1). 
+Родител процесот завршува откако дете процесот ќе заврши. Генерирањето на случајни броеви се прави 
+со помош на функцијата rand( ). 
+БОНУС: Проверката колку елементи од низата имаат преклопување кај нитките да ја прави родител 
+процесот.
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <pthread.h>
+#include <unistd.h>
+
+#define ARRAY_SIZE 100
+
+int array[ARRAY_SIZE];
+
+// Структура за пренос на параметри на нитката
+typedef struct {
+    int* array;
+    int K1;
+    int K2;
+} ThreadParams;
+
+// Функција која прави инкремент на елементите во опсегот K1 до K2
+void* incrementRange(void* params) {
+    ThreadParams* threadParams = (ThreadParams*)params;
+    int* array = threadParams->array;
+    int K1 = threadParams->K1;
+    int K2 = threadParams->K2;
+
+    // Инкремент на елементите во опсегот K1 до K2
+    for (int i = K1; i <= K2; i++) {
+        array[i]++;
+    }
+
+    pthread_exit(NULL);
+}
+
+int main() {
+    srand(time(NULL));
+
+    // Креирање на дете процес
+    pid_t child_pid = fork();
+
+    if (child_pid < 0) {
+        fprintf(stderr, "Грешка при креирање на дете процес\n");
+        return 1;
+    } else if (child_pid == 0) {
+        // Дете процес
+
+        // Пополнување на низата со нули
+        for (int i = 0; i < ARRAY_SIZE; i++) {
+            array[i] = 0;
+        }
+
+        int N;
+        printf("Внесете број на нитки (N): ");
+        scanf("%d", &N);
+
+        // Креирање на нитки и пренос на параметрите
+        pthread_t threads[N];
+        ThreadParams threadParams[N];
+
+        for (int i = 0; i < N; i++) {
+            threadParams[i].array = array;
+            threadParams[i].K1 = rand() % ARRAY_SIZE;
+            threadParams[i].K2 = rand() % ARRAY_SIZE;
+            // За да осигураме дека K1 е помал од K2
+            if (threadParams[i].K1 > threadParams[i].K2) {
+                int temp = threadParams[i].K1;
+                threadParams[i].K1 = threadParams[i].K2;
+                threadParams[i].K2 = temp;
+            }
+            pthread_create(&threads[i], NULL, incrementRange, (void*)&threadParams[i]);
+        }
+
+        // Чекање на завршување на сите нитки
+        for (int i = 0; i < N; i++) {
+            pthread_join(threads[i], NULL);
+        }
+
+        exit(0);
+    } else {
+        // Родител процес
+        wait(NULL); // Чекање на завршување на дете процесот
+
+        // Пребројување на елементите со преклопување кај нитките
+        int overlappedCount = 0;
+        for (int i = 0; i < ARRAY_SIZE; i++) {
+            if (array[i] > 1) {
+                overlappedCount++;
+            }
+        }
+
+        printf("Број на елементи со преклопување кај нитките: %d\n", overlappedCount);
+    }
+
+    return 0;
+}
+
+
+Да се напише Python скрипта која како аргументи добива име на shell скрипта. Python 
+скриптата треба да го измине кодот на SHELL скриптата и да направи статистика на SHELL 
+скриптата. Статистиката треба да провери колку различни променливи се креирани, колку 
+IF/ELIF гранења на кодот има и колку FOR циклуси. Дополнително треба да ја открие 
+комплексноста O(N) т.е. која е најголемата бројка на вгнездени FOR циклуси во целата скрипта. 
+Сите овие податоци да се испишат на екран.
+
+import sys
+import re
+
+def analyze_shell_script(script_path):
+    with open(script_path, 'r') as file:
+        script_content = file.read()
+
+    # Пребројување на променливите, IF/ELIF гранења и FOR циклуси
+    variable_count = len(re.findall(r'\b\w+\b', script_content))
+    if_elif_count = len(re.findall(r'\b(if|elif)\b', script_content))
+    for_count = len(re.findall(r'\bfor\b', script_content))
+
+    # Пронаоѓање на комплексноста O(N) (најголем број на вгнездени FOR циклуси)
+    nested_for_counts = [len(re.findall(r'for', match)) for match in re.findall(r'for.*?for', script_content, re.DOTALL)]
+    max_nested_for_count = max(nested_for_counts, default=0)
+
+    # Печатење на резултатите
+    print(f"Променливи: {variable_count}")
+    print(f"IF/ELIF гранења: {if_elif_count}")
+    print(f"FOR циклуси: {for_count}")
+    print(f"Комплексност O(N) (најголем број на вгнездени FOR циклуси): {max_nested_for_count}")
+
+if __name__ == "__main__":
+    if len(sys.argv) != 2:
+        print("Ве молиме предоставете точно еден аргумент - име на shell скриптата.")
+        sys.exit(1)
+
+    shell_script_path = sys.argv[1]
+    analyze_shell_script(shell_script_path)
+
+
+Да се напише Shell скрипта која што ќе ги најде сите SHELL скрипти во тековниот 
+директориум и неговите под директориуми. Секоја SHELL скрипта започнува со линијата 
+„#!/bin/bash“. Потоа, главната SHELL скрипта треба да направи статистика за сите SHELL 
+скрипти кои што ги има пронајдено и во излезна датотека „stat_shell.txt“ да ги запише 
+статистиките во формат: <ime_skripta> <pateka> <broj_promenlivi> <broj_granenja> 
+<kompleksnost>
+Потоа, да ги изврши една по една пронајдените shell скрипти (без аргументи) и излезот да го 
+запише во „izlez.txt“ датотека. 
+
+#!/bin/bash
+
+# Пребарување на SHELL скрипти во тековниот директориум и поддиректориуми
+find . -type f -name "*.sh" -exec grep -l '^#!/bin/bash' {} + > script_list.txt
+
+# Функција за анализа и извршување на SHELL скрипта
+analyze_and_execute_script() {
+    script=$1
+    script_name=$(basename "$script")
+    script_path=$(realpath "$script")
+
+    # Анализа на скриптата и статистика
+    variable_count=$(grep -oP '\b\w+\b' "$script" | sort -u | wc -l)
+    if_elif_count=$(grep -oP '\b(if|elif)\b' "$script" | wc -l)
+    for_count=$(grep -oP '\bfor\b' "$script" | wc -l)
+
+    # Комплексност O(N) (најголем број на вгнездени FOR циклуси)
+    max_nested_for_count=$(grep -oP 'for.*?for' "$script" | grep -oP 'for' | wc -l | sort -n | tail -n 1)
+
+    # Испишување на статистиката во излезната датотека
+    echo "$script_name $script_path $variable_count $if_elif_count $max_nested_for_count" >> stat_shell.txt
+
+    # Извршување на скриптата и запишување на излезот во излезна датотека
+    bash "$script" >> izlez.txt
+}
+
+# Читање на листата со скрипти и анализа за секоја
+while IFS= read -r script; do
+    analyze_and_execute_script "$script"
+done < script_list.txt
+
+# Избриши ја временската листа
+rm script_list.txt
+
+
+Да се напише C програма која како аргументи добива непознат број на имиња на
+текстуални датотеки сместени во тековниот директориум. Родител процесот треба да креира 
+онолку деца процеси колку што има датотеки наведено како аргументи. Секое едно од деца 
+процесите треба да ја пребара соодветно својата датотека во целиот директориум и локациите 
+на кои што ќе ја најде соодветната датотека да ги запише во излезна датотека со исто име како 
+и таа што ја пребарува само со наставка „_izlez“ (првото дете процес ја пребарува првата 
+датотека, второто дете процес втората датотека и т.н.). Откако „i-тото“ дете процес ќе ја 
+пребара „i-тата“ датотека, ќе креира излезна датотека и ќе заврши со извршување, родител 
+процесот креира ново „i-то“ дете процес кое што ќе изврши наредба која што на екран ќе испише 
+колку такви датотеки има пронајдено во системот.
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <unistd.h>
+#include <sys/types.h>
+#include <sys/wait.h>
+#include <dirent.h>
+#include <string.h>
+
+// Максимална должина на името на датотеката
+#define MAX_FILENAME_LENGTH 256
+
+// Функција за пребарување на датотеката и креирање на излезната датотека
+void search_and_create_output(char* input_filename) {
+    char output_filename[MAX_FILENAME_LENGTH];
+    snprintf(output_filename, sizeof(output_filename), "%s_izlez", input_filename);
+
+    FILE *input_file = fopen(input_filename, "r");
+    FILE *output_file = fopen(output_filename, "w");
+
+    if (input_file == NULL || output_file == NULL) {
+        perror("Грешка при отворање на датотеката");
+        exit(EXIT_FAILURE);
+    }
+
+    char buffer[256];
+    while (fgets(buffer, sizeof(buffer), input_file) != NULL) {
+        // Пример: ако сакаме да додадеме префикс "Процес X: " на секој ред
+        // fprintf(output_file, "Процес X: %s", buffer);
+        fprintf(output_file, "%s", buffer);
+    }
+
+    fclose(input_file);
+    fclose(output_file);
+}
+
+int main(int argc, char *argv[]) {
+    // Проверка дали се предоставени аргументи
+    if (argc < 2) {
+        fprintf(stderr, "Користење: %s file1.txt file2.txt ...\n", argv[0]);
+        exit(EXIT_FAILURE);
+    }
+
+    // Креирање на деца процеси за секоја датотека
+    for (int i = 1; i < argc; i++) {
+        pid_t child_pid = fork();
+
+        if (child_pid < 0) {
+            perror("Грешка при креирање на дете процес");
+            exit(EXIT_FAILURE);
+        } else if (child_pid == 0) {
+            // Дете процес
+            search_and_create_output(argv[i]);
+            exit(EXIT_SUCCESS);
+        } else {
+            // Родител процес
+            wait(NULL);
+
+            // Извршување на наредба која ќе преброи колку датотеки се пронајдени
+            if (i == argc - 1) {
+                printf("Процес %d: Пронајдени се %d датотеки.\n", getpid(), i);
+            }
+        }
+    }
+
+    return 0;
+}
+
+
+Потребно е да се креира C програма која ќе креира 3 нитки (покрај главната нитка). Главната 
+нитка треба да дозволи внесување на N цели броеви од тастатура (не повеќе од 1000), каде што 
+N исто така се внесува од тастатура. Откако ќе бидат внесени целите броеви во низата, 
+главната нитка креира две нитки, каде што првата нитка ги подредува (сортира) позитивните 
+броеви (вклучувајќи ја и нулата) во сопствена низа од броеви, додека пак втората нитка ги 
+подредува (сортира) негативните елементи. Откако двете нитки ќе завршат, главната нитка 
+креира трета нитка која што ги спојува двете низи во една низа преку копирање на соодветните 
+елементи, така што резултантната низа да биде сортирана. Главната нитка ги чека сите 3 нитки 
+да завршат а потоа на екран ја печати содржината на резултантната низа.
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <pthread.h>
+
+#define MAX_SIZE 1000
+
+// Структура за пренос на аргументи до нитките
+struct ThreadParams {
+    int* array;
+    int size;
+};
+
+// Функција за сортирање на низата во растечки редослед
+void* sortArray(void* params) {
+    struct ThreadParams* threadParams = (struct ThreadParams*)params;
+    int* array = threadParams->array;
+    int size = threadParams->size;
+
+    // Сортирање на низата
+    for (int i = 0; i < size - 1; i++) {
+        for (int j = 0; j < size - i - 1; j++) {
+            if (array[j] > array[j + 1]) {
+                // Замена на елементите ако се потребни
+                int temp = array[j];
+                array[j] = array[j + 1];
+                array[j + 1] = temp;
+            }
+        }
+    }
+
+    pthread_exit(NULL);
+}
+
+int main() {
+    int N;
+
+    // Внеси големината на низата
+    printf("Enter the size of the array (N): ");
+    scanf("%d", &N);
+
+    if (N <= 0 || N > MAX_SIZE) {
+        printf("Invalid array size. Please enter a value between 1 and %d.\n", MAX_SIZE);
+        return 1;
+    }
+
+    int array[N];
+
+    // Внеси елементите во низата
+    printf("Enter %d integers:\n", N);
+    for (int i = 0; i < N; i++) {
+        scanf("%d", &array[i]);
+    }
+
+    // Подготовка за подредување со нитки
+    pthread_t positiveThread, negativeThread, mergeThread;
+
+    // Подготовка на параметри за нитките
+    struct ThreadParams positiveParams = {0};
+    struct ThreadParams negativeParams = {0};
+
+    positiveParams.array = malloc(N * sizeof(int));
+    negativeParams.array = malloc(N * sizeof(int));
+
+    if (positiveParams.array == NULL || negativeParams.array == NULL) {
+        printf("Memory allocation error.\n");
+        return 1;
+    }
+
+    positiveParams.size = negativeParams.size = N;
+
+    // Одделување на позитивни и негативни елементи
+    int posCount = 0, negCount = 0;
+
+    for (int i = 0; i < N; i++) {
+        if (array[i] >= 0) {
+            positiveParams.array[posCount++] = array[i];
+        } else {
+            negativeParams.array[negCount++] = array[i];
+        }
+    }
+
+    // Креирање на нитките за сортирање
+    pthread_create(&positiveThread, NULL, sortArray, (void*)&positiveParams);
+    pthread_create(&negativeThread, NULL, sortArray, (void*)&negativeParams);
+
+    // Чекање на завршувањето на нитките за сортирање
+    pthread_join(positiveThread, NULL);
+    pthread_join(negativeThread, NULL);
+
+    // Креирање на нитката за спојување на низите
+    pthread_create(&mergeThread, NULL, sortArray, (void*)&positiveParams);
+
+    // Чекање на завршувањето на нитката за спојување
+    pthread_join(mergeThread, NULL);
+
+    // Излезна низа ќе биде сортираната комбинација на позитивни и негативни елементи
+    printf("Sorted merged array: ");
+    for (int i = 0; i < N; i++) {
+        printf("%d ", positiveParams.array[i]);
+    }
+    printf("\n");
+
+    // Ослободување на зафатената меморија
+    free(positiveParams.array);
+    free(negativeParams.array);
+
+    return 0;
+}
+
+
+
+Да се напише Python скрипта која како аргументи добива име на друга Python скрипта.
+Главната python скрипта треба да го измине кодот на Python скриптата што се праќа како аргумент и 
+да направи статистика. Статистиката треба да провери колку различни скаларни променливи се 
+креирани, различни полиња и колку различни HASH полиња се креирани. Дополнително треба да 
+открие колку најмногу датотеки скриптата треба да отвори паралелно. Сите овие податоци да се 
+испишат на екран.
+
+import ast
+import sys
+import os
+
+def analyze_python_script(script_path):
+    with open(script_path, 'r', encoding='utf-8') as script_file:
+        script_content = script_file.read()
+
+    tree = ast.parse(script_content)
+
+    scalar_variables = set()
+    list_variables = set()
+    dict_variables = set()
+
+    # Функција за обработка на различните типови на променливи
+    def visit(node):
+        if isinstance(node, ast.Assign):
+            for target in node.targets:
+                if isinstance(target, ast.Name):
+                    scalar_variables.add(target.id)
+                elif isinstance(target, ast.List):
+                    list_variables.add(target.elts[0].id)
+                elif isinstance(target, ast.Dict):
+                    dict_variables.add(target.keys[0].id)
+
+    # Извршување на обработка на секој node во AST
+    for node in ast.walk(tree):
+        visit(node)
+
+    # Пресметување на бројот на датотеки што скриптата треба да ги отвори
+    file_count = script_content.count('open(')
+
+    # Испечатување на резултатите
+    print(f"Број на скаларни променливи: {len(scalar_variables)}")
+    print(f"Број на полиња (листа): {len(list_variables)}")
+    print(f"Број на HASH полиња (речник): {len(dict_variables)}")
+    print(f"Најмногу датотеки што може да се отворат паралелно: {file_count}")
+
+if __name__ == "__main__":
+    if len(sys.argv) != 2:
+        print("Користење: python analyze_script.py script_name.py")
+        sys.exit(1)
+
+    script_path = sys.argv[1]
+
+    if not os.path.isfile(script_path):
+        print(f"Грешка: Датотеката {script_path} не постои.")
+        sys.exit(1)
+
+    analyze_python_script(script_path)
+
+Да се напише Shell скрипта која што ќе ги најде сите PERL скрипти во тековниот 
+директориум и неговите под директориуми. Секоја PERL скрипта започнува со линијата 
+„#!/usr/bin/perl“ или „#!/usr/bin/perl -w“. Потоа, SHELL скриптата треба да направи статистика 
+за сите PERL скрипти кои што ги има пронајдено и во излезна датотека „stat_perl.txt“ да ги 
+запише статистиките во формат: <ime_skripta> <pateka> <broj_skalarni> <broj_polinja>
+<broj_HASH> <broj_datoteki>
+Потоа, да ги изврши една по една пронајдените perl скрипти (без аргументи) и излезот да го 
+запише во „izlez.txt“ датотека. 
+
+#!/bin/bash
+
+# Променлива за локацијата на PERL интерпретерот
+PERL_INTERPRETER="/usr/bin/perl"
+
+# Листа на сите PERL скрипти во тековниот директориум и поддиректориуми
+perl_scripts=$(grep -rlE '^#!/usr/bin/perl(\s+-w)?' *)
+
+# Излезна датотека за статистика
+stat_file="stat_perl.txt"
+
+# Излезна датотека за излез од извршувањето на скриптите
+output_file="izlez.txt"
+
+# Иницијализација на статистиката
+echo -e "Име_на_скрипта\tПатека\tБрој_скаларни\tБрој_полиња\tБрој_HASH\tБрој_датотеки" > "$stat_file"
+
+# Процесирање на секоја PERL скрипта
+for script_path in $perl_scripts; do
+    # Име на скриптата
+    script_name=$(basename "$script_path")
+
+    # Патека на скриптата
+    script_dir=$(dirname "$script_path")
+
+    # Број на скаларни променливи
+    scalar_count=$(grep -oE '\$\w+' "$script_path" | sort | uniq | wc -l)
+
+    # Број на полиња (листа)
+    array_count=$(grep -oE '\@\w+' "$script_path" | sort | uniq | wc -l)
+
+    # Број на HASH полиња (речник)
+    hash_count=$(grep -oE '\%\w+' "$script_path" | sort | uniq | wc -l)
+
+    # Број на датотеки кои се отворени
+    file_count=$(grep -oE 'open\(.*\)' "$script_path" | wc -l)
+
+    # Додавање на статистиката во излезната датотека
+    echo -e "$script_name\t$script_dir\t$scalar_count\t$array_count\t$hash_count\t$file_count" >> "$stat_file"
+
+    # Извршување на PERL скриптата и запишување на излезот
+    output=$("$PERL_INTERPRETER" "$script_path")
+    echo -e "Име на скрипта: $script_name\nИзлез:\n$output\n\n" >> "$output_file"
+done
+
+echo "Статистиката е запишана во $stat_file."
+echo "Излезот од извршувањето е запишан во $output_file."
+
+
+Да се напише C програма која може да се повика или без аргументи или со аргументи.
+Доколку се повика без аргументи, тогаш програмата дозволува да се внесат (преку тастатура) 
+имиња на 5 датотеки и потоа програмата се повикува самата себеси повторно, притоа ги праќа 
+имињата на 5-те датотеки како аргументи од командна линија. Доколку се повика со аргументи, 
+родител процесот треба да креира онолку деца процеси колку што има датотеки наведено како 
+аргументи. Секое едно од деца процесите треба да изврши наредба со која во излезна датотека 
+со име исто како и влезната датотека само со наставка „_izlez“ ќе запише колку линии има 
+влезната датотека. Откако ќе завршат сите деца процеси, родителот креира исто толку нови 
+деца процеси кои што ќе ја испишат содржината на ново-креираните датотеки на екран. 
+Родителот ги чека да завршат и новата тура на деца процеси.
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <unistd.h>
+#include <sys/types.h>
+#include <sys/wait.h>
+
+#define MAX_FILENAME_LENGTH 100
+
+void create_child_processes(char *input_files[], int num_files) {
+    for (int i = 0; i < num_files; i++) {
+        pid_t pid = fork();
+
+        if (pid == -1) {
+            perror("fork");
+            exit(EXIT_FAILURE);
+        } else if (pid == 0) {
+            // Детски процес
+
+            // Составување на имиње за излезната датотека
+            char output_filename[MAX_FILENAME_LENGTH];
+            snprintf(output_filename, sizeof(output_filename), "%s_izlez", input_files[i]);
+
+            // Отворање на влезната датотека
+            FILE *input_file = fopen(input_files[i], "r");
+            if (input_file == NULL) {
+                perror("fopen");
+                exit(EXIT_FAILURE);
+            }
+
+            // Отворање на излезната датотека
+            FILE *output_file = fopen(output_filename, "w");
+            if (output_file == NULL) {
+                perror("fopen");
+                exit(EXIT_FAILURE);
+            }
+
+            // Броење на линии и запишување во излезната датотека
+            int line_count = 0;
+            char line[1024];
+            while (fgets(line, sizeof(line), input_file) != NULL) {
+                fprintf(output_file, "%s", line);
+                line_count++;
+            }
+
+            // Затварање на датотеките
+            fclose(input_file);
+            fclose(output_file);
+
+            // Излез од детскиот процес
+            exit(line_count);
+        }
+    }
+}
+
+int main(int argc, char *argv[]) {
+    if (argc == 1) {
+        // Доколку се повика без аргументи, дозволи внес на имиња на 5 датотеки
+        char *input_files[5];
+
+        printf("Внесете имиња на 5 датотеки:\n");
+        for (int i = 0; i < 5; i++) {
+            input_files[i] = malloc(MAX_FILENAME_LENGTH);
+            scanf("%s", input_files[i]);
+        }
+
+        // Повторно повикување на програмата со аргументите што ги внесовме
+        execvp(argv[0], argv);
+    } else {
+        // Доколку се повика со аргументи, креира деца процеси
+        int num_files = argc - 1;
+        create_child_processes(argv + 1, num_files);
+
+        // Чекање на завршувањето на децата
+        for (int i = 0; i < num_files; i++) {
+            int status;
+            wait(&status);
+            printf("Датотека: %s, Број на линии: %d\n", argv[i + 1], WEXITSTATUS(status));
+        }
+    }
+
+    return 0;
+}
+
+
+Потребно е да се креира C програма која ќе креира 3 нитки (покрај главната нитка). Главната 
+нитка треба да дозволи внесување на N реални (float) броеви од тастатура (не повеќе од 1000), 
+каде што N исто така се внесува од тастатура. Откако ќе бидат внесени броевите во низата, 
+главната нитка креира две нитки, каде што првата нитка ги подредува (сортира) првата 
+половина од броевите (вклучувајќи го и средниот елемент доколку има непарен број на 
+елементи) во сопствена низа од броеви, додека пак втората нитка ги подредува (сортира) 
+втората половина од елементите. Откако двете нитки ќе завршат, главната нитка креира трета 
+нитка која што ги спојува двете низи во една низа, така што споената низа исто така да биде 
+сортирана. Главната нитка ги чека сите 3 нитки да завршат а потоа на екран ја печати 
+содржината на резултантната низа.
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <pthread.h>
+
+#define MAX_N 1000
+
+typedef struct {
+    float *array;
+    int start;
+    int end;
+} ThreadData;
+
+void *sort_array(void *arg) {
+    ThreadData *data = (ThreadData *)arg;
+    int n = data->end - data->start + 1;
+
+    // Сортирање на дел од низата
+    for (int i = 0; i < n - 1; i++) {
+        for (int j = 0; j < n - i - 1; j++) {
+            if (data->array[data->start + j] > data->array[data->start + j + 1]) {
+                // Замена на елементите
+                float temp = data->array[data->start + j];
+                data->array[data->start + j] = data->array[data->start + j + 1];
+                data->array[data->start + j + 1] = temp;
+            }
+        }
+    }
+
+    return NULL;
+}
+
+void *merge_arrays(void *arg) {
+    ThreadData *data = (ThreadData *)arg;
+    int mid = (data->start + data->end) / 2;
+
+    // Спојување на двата дела од низата во една сортирана низа
+    int i = data->start;
+    int j = mid + 1;
+    int k = 0;
+
+    float *temp_array = malloc((data->end - data->start + 1) * sizeof(float));
+
+    while (i <= mid && j <= data->end) {
+        if (data->array[i] < data->array[j]) {
+            temp_array[k++] = data->array[i++];
+        } else {
+            temp_array[k++] = data->array[j++];
+        }
+    }
+
+    while (i <= mid) {
+        temp_array[k++] = data->array[i++];
+    }
+
+    while (j <= data->end) {
+        temp_array[k++] = data->array[j++];
+    }
+
+    // Копирање на сортираната низа назад во оригиналната низа
+    for (int l = 0; l < k; l++) {
+        data->array[data->start + l] = temp_array[l];
+    }
+
+    free(temp_array);
+
+    return NULL;
+}
+
+int main() {
+    int n;
+
+    // Внесување на големината на низата
+    printf("Внесете големина на низата (не повеќе од %d): ", MAX_N);
+    scanf("%d", &n);
+
+    if (n > MAX_N) {
+        fprintf(stderr, "Големината на низата не смее да биде поголема од %d\n", MAX_N);
+        exit(EXIT_FAILURE);
+    }
+
+    // Внесување на елементите во низата
+    float array[MAX_N];
+    printf("Внесете %d реални броеви:\n", n);
+    for (int i = 0; i < n; i++) {
+        scanf("%f", &array[i]);
+    }
+
+    // Креирање на нитки за сортирање на делови од низата
+    pthread_t thread1, thread2, thread3;
+    ThreadData data1 = {array, 0, n / 2};
+    ThreadData data2 = {array, n / 2 + 1, n - 1};
+    ThreadData data3 = {array, 0, n - 1};
+
+    pthread_create(&thread1, NULL, sort_array, &data1);
+    pthread_create(&thread2, NULL, sort_array, &data2);
+
+    pthread_join(thread1, NULL);
+    pthread_join(thread2, NULL);
+
+    // Креирање на нитка за спојување на двата дела од низата
+    pthread_create(&thread3, NULL, merge_arrays, &data3);
+    pthread_join(thread3, NULL);
+
+    // Печатење на сортираната низа
+    printf("Сортираната низа:\n");
+    for (int i = 0; i < n; i++) {
+        printf("%.2f ", array[i]);
+    }
+    printf("\n");
+
+    return 0;
+}
+
+ Да се напише Python скрипта која како аргументи добива имиња на две датотеки. 
+Скриптата треба да ја измине втората датотека, да ги детектира сите наредби кои што се 
+наоѓаат во втората датотека, и секоја наредба, заедно со аргументите, да ја испише во посебна 
+линија на екран. Секоја наредба започнува со името на наредбата, после кое следат низа 
+аргументи (или нема ниту еден аргумент). Имињата на наредбите се сместени во првата 
+датотека т.е. датотеката што се испраќа како прв аргумент. Секоја наредба е сместена во нов 
+ред во првата датотека. 
+Пример:
+./pythonscript.plx naredbi.txt vlez.txt
+naredbi.txt
+cat
+cmd
+cntrl
+pop
+На екран:
+cat –l –p
+cmd ppl.ls –l 
+cntrl pap –o ppp.exe
+pop 
+cmd empty
+cat *.*
+
+import sys
+
+# Проверка на бројот на аргументи
+if len(sys.argv) != 3:
+    print("Користете: python script.py <име_наредби> <име_датотека>")
+    sys.exit(1)
+
+commands_file = sys.argv[1]
+input_file = sys.argv[2]
+
+# Читање на имињата на наредбите од првата датотека
+with open(commands_file, 'r') as commands_fh:
+    commands = [line.strip() for line in commands_fh.readlines()]
+
+# Отварање на втората датотека
+with open(input_file, 'r') as input_fh:
+    # Читање и обработка на наредбите од втората датотека
+    for line in input_fh:
+        parts = line.strip().split()
+
+        # Прескокнување на празните редови
+        if not parts:
+            continue
+
+        command = parts[0]
+
+        # Проверка дали наредбата е во листата на дозволени наредби
+        if command in commands:
+            # Испиши ја наредбата и аргументите
+            print(" ".join(parts))
+        else:
+            # Ако наредбата не е валидна, исписи предупредување
+            print(f"Предупредување: Непозната наредба '{command}'")
+
+Да се напише Shell скрипта која што најпрво ќе ги најде датотеките „naredbi.txt“ и 
+„vlez.txt“ во системот и ќе ги ископира во тековниот директориум. Потоа, ќе ја повика perl 
+скриптата и ќе ги изврши една по една наредбите што се враќаат како одговор од Python
+скриптата. Резултатот од извршување на секоја една од наредбите се печати во излезна 
+датотека „izlez.txt“, во која што преку прилепување (append) го додава излезот на секоја една од 
+наредбите. 
+БОНУС: Потоа, скриптата креира датотека „naredbi1.txt“ во која ги сместува последните 10 
+наредби од директориумот „/usr/bin“. Потоа, ја креира датотеката „vlez1.txt“ каде што ги има 
+сите 10 наредби од „naredbi1.txt“ со наставка „--help“. На крај, ја повикува python скриптата 
+праќајќи ги „naredbi1.txt“ и „vlez1.txt“ како аргументи и ги извршува секоја една од наредбите 
+што се враќаат како резултат. Резултатот од извршувањето се прикажува на екран.
+
+#!/bin/bash
+
+# Пребарување на датотеките и копирање во тековниот директориум
+find / -name "naredbi.txt" -exec cp {} ./ \;
+find / -name "vlez.txt" -exec cp {} ./ \;
+
+# Повикување на Perl скриптата и запишување на излезот во излезната датотека
+./perlscript.plx naredbi.txt vlez.txt > izlez.txt
+
+# Креирање на датотека со последните 10 наредби од /usr/bin
+find /usr/bin -type f | tail -n 10 > naredbi1.txt
+
+# Додавање на --help за секоја наредба во vlez1.txt
+while read -r command; do
+    echo "$command --help" >> vlez1.txt
+done < naredbi1.txt
+
+# Повикување на Python скриптата и прикажување на излезот на екран
+python pythonscript.py naredbi1.txt vlez1.txt
+
+
+Да се напише C програма која како аргумент добива наредба (без аргументи) што треба 
+да се изврши. Татко процесот креира дете процес кое што ја извршува наредбата, притоа целиот 
+излез од наредбата се запишува во датотека со име „izlez.txt“. Татко процесот чека дете 
+процесот да заврши, а потоа креира 6 нитки кои што ќе ја пребаруваат датотеката „izlez.txt“. 
+Првите 5 нитки бројат колку самогласки има во датотеката, додека пак 6тата нитка гледа колку 
+знаци има различни од букви и бројки. Најпрво татко процесот, пред да ги креира нитките, ја 
+исчитува содржината на целата датотека и во низа од најмногу 100 знаци ја сместува 
+содржината од датотеката. Секоја од нитките ја извршува функцијата „prebaraj“ за изминување 
+на низата и броење на соодветните знаци. Кога сите нитки ќе завршат, татко процесот (главната 
+нитка) на екран печати колку знаци имало од секоја самогласка а колку знаци различни од букви 
+и бројки.
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <pthread.h>
+#include <unistd.h>
+
+#define MAX_SIZE 100
+
+char izlez[MAX_SIZE];
+int samoglaski[5] = {0};  // 'a', 'e', 'i', 'o', 'u'
+int ostali_znaci = 0;
+
+void *prebaraj(void *arg) {
+    char *znaci = (char *)arg;
+
+    for (int i = 0; znaci[i] != '\0'; i++) {
+        switch (znaci[i]) {
+            case 'a':
+                samoglaski[0]++;
+                break;
+            case 'e':
+                samoglaski[1]++;
+                break;
+            case 'i':
+                samoglaski[2]++;
+                break;
+            case 'o':
+                samoglaski[3]++;
+                break;
+            case 'u':
+                samoglaski[4]++;
+                break;
+            default:
+                if ((znaci[i] < 'a' || znaci[i] > 'z') && (znaci[i] < 'A' || znaci[i] > 'Z') && (znaci[i] < '0' || znaci[i] > '9')) {
+                    ostali_znaci++;
+                }
+        }
+    }
+
+    pthread_exit(NULL);
+}
+
+int main(int argc, char *argv[]) {
+    if (argc != 2) {
+        fprintf(stderr, "Користете: %s <наредба>\n", argv[0]);
+        exit(EXIT_FAILURE);
+    }
+
+    FILE *izlez_datoteka = fopen("izlez.txt", "w");
+    if (izlez_datoteka == NULL) {
+        perror("Не може да се отвори излезната датотека");
+        exit(EXIT_FAILURE);
+    }
+
+    // Креирање на дете процес за извршување на наредбата
+    pid_t child_pid = fork();
+
+    if (child_pid == -1) {
+        perror("Грешка при fork");
+        exit(EXIT_FAILURE);
+    } else if (child_pid == 0) {  // Дете процес
+        // Извршување на наредбата и запишување на излезот во излезната датотека
+        dup2(fileno(izlez_datoteka), STDOUT_FILENO);
+        execl("/bin/sh", "sh", "-c", argv[1], NULL);
+        perror("Грешка при извршување на наредбата");
+        exit(EXIT_FAILURE);
+    } else {  // Татко процес
+        // Чекање на дете процесот да заврши
+        wait(NULL);
+
+        fclose(izlez_datoteka);
+
+        // Исчитување на содржината на излезната датотека во низа
+        FILE *in_file = fopen("izlez.txt", "r");
+        if (in_file == NULL) {
+            perror("Не може да се отвори излезната датотека");
+            exit(EXIT_FAILURE);
+        }
+
+        fgets(izlez, MAX_SIZE, in_file);
+
+        fclose(in_file);
+
+        // Креирање на 5 нитки за пребарување на самогласките
+        pthread_t threads[5];
+        char *samoglasni_znaci = "aeiou";
+
+        for (int i = 0; i < 5; i++) {
+            if (pthread_create(&threads[i], NULL, prebaraj, (void *)&izlez) != 0) {
+                fprintf(stderr, "Грешка при креирање на нитка %d\n", i + 1);
+                exit(EXIT_FAILURE);
+            }
+        }
+
+        // Креирање на 6та нитка за пребарување на знаци различни од букви и бројки
+        pthread_t thread_ostali_znaci;
+
+        if (pthread_create(&thread_ostali_znaci, NULL, prebaraj, (void *)&izlez) != 0) {
+            fprintf(stderr, "Грешка при креирање на нитка за знаци различни од букви и бројки\n");
+            exit(EXIT_FAILURE);
+        }
+
+        // Чекање на завршување на сите нитки
+        for (int i = 0; i < 5; i++) {
+            pthread_join(threads[i], NULL);
+        }
+
+        pthread_join(thread_ostali_znaci, NULL);
+
+        // Печатење на резултатите
+        printf("Самогласки:\n");
+        for (int i = 0; i < 5; i++) {
+            printf("%c: %d\n", samoglasni_znaci[i], samoglaski[i]);
+        }
+
+        printf("Знаци различни од букви и бројки: %d\n", ostali_znaci);
+
+        // Бришење на излезната датотека
+        remove("izlez.txt");
+
+        exit(EXIT_SUCCESS);
+    }
+
+    return 0;
+}
+
+Да се напише Python скрипта која како аргументи добива имиња на две датотеки и број. 
+Скриптата треба да прочита онолку линии текст од тастатура колку што е бројката (пратена 
+како трет аргумент од командна линија). На почетокот од секоја линија е сместено името на 
+командата, а потоа во продолжение се наведени аргументите на командата. Скриптата треба 
+во првата датотека да ги смести имињата на командите, секоја во нов ред, додека пак во 
+втората датотека, секоја една команда да ја смести во еден ред со прилепување (заедно со 
+аргументите на командата). На крај, скриптата треба да отпечати на екран секоја команда 
+заедно со аргументите, секоја во посебен ред. 
+Пример:
+./pythonscript.plx naredbi.txt vlez.txt 6
+Од тастатура:
+cat –l –p
+cmd ppl.ls –l 
+cntrl pap –o ppp.exe
+pop 
+cmd empty
+cat *.*
+naredbi.txt
+cat
+cmd
+cntrl
+pop
+
+import sys
+
+# Проверка на бројот на аргументи
+if len(sys.argv) != 4:
+    print("Користете: python script.py <име_наредби> <име_датотека1> <име_датотека2> <број>")
+    sys.exit(1)
+
+commands_file = sys.argv[1]
+output_file1 = sys.argv[2]
+output_file2 = sys.argv[3]
+num_lines = int(sys.argv[4])
+
+# Читање на линии текст од тастатура и сместување во двете датотеки
+with open(commands_file, 'w') as commands_fh, open(output_file1, 'w') as output_fh1, open(output_file2, 'w') as output_fh2:
+    for _ in range(num_lines):
+        line = input("Внесете команда: ")
+        parts = line.split()
+        command = parts[0]
+
+        # Запишување на имињата на командите во првата датотека
+        commands_fh.write(command + '\n')
+
+        # Запишување на командите со аргументите во втората датотека
+        output_fh2.write(line + '\n')
+
+        # Запишување на имињата на командите во третата датотека
+        output_fh1.write(command + '\n')
+
+# Читање на содржината од двете датотеки и печатење на екран
+with open(output_file1, 'r') as output_fh1, open(output_file2, 'r') as output_fh2:
+    print("Содржина на првата датотека:")
+    print(output_fh1.read())
+
+    print("\nСодржина на втората датотека:")
+    print(output_fh2.read())
+
+
+Да се напише Shell скрипта која што најпрво ќе ги најде датотеките naredbi.txt и 
+vlez.txt во системот и ќе ги избрише. Потоа, во тековниот директориум ќе креира празни 
+датотеки naredbi.txt и vlez.txt и ќе ја повика python скриптата и ќе ги изврши една по една од 
+наредбите што се враќаат како одговор од Python скриптата. Резултатот од извршување на секоја 
+една од наредбите се печати во излезна датотека izlez.txt која што преку прилепување (append) 
+го додава излезот на секоја една од наредбите. 
+БОНУС: Потоа, скриптата креира датотека „naredbi1.txt“ во која ги сместува последните 10 
+наредби од директориумот „/usr/bin“. Потоа, ја креира датотеката „vlez1.txt“ каде што ги има 
+сите 10 наредби од „naredbi1.txt“ со наставка „--help“. На крај, ја повикува python скриптата 
+праќајќи ги „naredbi1.txt“ и „vlez1.txt“ како аргументи и ги извршува секоја една од наредбите 
+што се враќаат како резултат. Резултатот од извршувањето се прикажува на екран.
+
+#!/bin/bash
+
+# Најди и избриши ги датотеките naredbi.txt и vlez.txt
+find / -name "naredbi.txt" -delete
+find / -name "vlez.txt" -delete
+
+# Креирај празни датотеки naredbi.txt и vlez.txt
+touch naredbi.txt
+touch vlez.txt
+
+# Повикај Python скриптата и изврши ги наредбите
+python_script.py > izlez.txt
+
+# Смени го тековниот директориум во /usr/bin
+cd /usr/bin || exit
+
+# Смести ги последните 10 наредби во датотеката naredbi1.txt
+ls -l | grep ^- | awk '{print $9}' | tail -n 10 > ~/naredbi1.txt
+
+# Создади датотека vlez1.txt со наредбите од naredbi1.txt и со наставка "--help"
+cat ~/naredbi1.txt | sed 's/$/--help/' > ~/vlez1.txt
+
+# Повикај Python скриптата со аргументите naredbi1.txt и vlez1.txt
+python_script.py naredbi1.txt vlez1.txt
+
+
+
+Да се напише C програма која како аргумент добива наредба (без аргументи) што треба 
+да се изврши. Татко процесот креира дете процес кое што ја извршува наредбата, притоа целиот 
+излез од наредбата се запишува во датотека со име „vlez.txt“. Татко процесот чека дете 
+процесот да заврши, а потоа креира 6 нитки кои што ќе ја кодираат содржината на датотеката 
+„vlez.txt“. Најпрво, пред да ги креира нитките, татко процесот ја исчитува содржината на 
+датотеката и ја сместува во низа од најмногу 100 знаци. Потоа, секој еден од процесите 
+изминува по 1/6 од датотеката (првиот првата 1/6, вториот втората и т.н.) и ја кодира 
+соодветната содржина преку повик на функцијата „kodiraj“. Кодирањето се прави така што на 
+секоја буква од низата (на позиција „i“) се додава разликата до следниот знак во низата (на 
+позиција „i+1“). Последниот знак останува непроменет. Откако сите нитки ќе завршат со 
+кодирањето, татко процесот на екран го печати кодираниот текст.
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <pthread.h>
+#include <unistd.h>
+
+#define MAX_SIZE 100
+
+char vlez[MAX_SIZE];
+
+void *kodiraj(void *arg) {
+    int start_index = *(int *)arg;
+    int end_index = start_index + MAX_SIZE / 6;
+
+    for (int i = start_index; i < end_index && vlez[i] != '\0'; i++) {
+        if (vlez[i + 1] != '\0') {
+            vlez[i] += vlez[i + 1];
+        }
+    }
+
+    pthread_exit(NULL);
+}
+
+int main(int argc, char *argv[]) {
+    if (argc != 2) {
+        fprintf(stderr, "Користете: %s <наредба>\n", argv[0]);
+        exit(EXIT_FAILURE);
+    }
+
+    FILE *vlez_datoteka = fopen("vlez.txt", "w");
+    if (vlez_datoteka == NULL) {
+        perror("Не може да се отвори излезната датотека");
+        exit(EXIT_FAILURE);
+    }
+
+    // Креирање на дете процес за извршување на наредбата
+    pid_t child_pid = fork();
+
+    if (child_pid == -1) {
+        perror("Грешка при fork");
+        exit(EXIT_FAILURE);
+    } else if (child_pid == 0) {  // Дете процес
+        // Извршување на наредбата и запишување на излезот во излезната датотека
+        dup2(fileno(vlez_datoteka), STDOUT_FILENO);
+        execl("/bin/sh", "sh", "-c", argv[1], NULL);
+        perror("Грешка при извршување на наредбата");
+        exit(EXIT_FAILURE);
+    } else {  // Татко процес
+        // Чекање на дете процесот да заврши
+        wait(NULL);
+
+        fclose(vlez_datoteka);
+
+        // Исчитување на содржината на излезната датотека во низа
+        FILE *in_file = fopen("vlez.txt", "r");
+        if (in_file == NULL) {
+            perror("Не може да се отвори излезната датотека");
+            exit(EXIT_FAILURE);
+        }
+
+        fgets(vlez, MAX_SIZE, in_file);
+
+        fclose(in_file);
+
+        // Креирање на 6 нитки за кодирање
+        pthread_t threads[6];
+        int start_indexes[6] = {0, MAX_SIZE / 6, 2 * MAX_SIZE / 6, 3 * MAX_SIZE / 6, 4 * MAX_SIZE / 6, 5 * MAX_SIZE / 6};
+
+        for (int i = 0; i < 6; i++) {
+            if (pthread_create(&threads[i], NULL, kodiraj, (void *)&start_indexes[i]) != 0) {
+                fprintf(stderr, "Грешка при креирање на нитка %d\n", i + 1);
+                exit(EXIT_FAILURE);
+            }
+        }
+
+        // Чекање на завршување на сите нитки
+        for (int i = 0; i < 6; i++) {
+            pthread_join(threads[i], NULL);
+        }
+
+        // Печатење на кодираниот текст
+        printf("Кодиран текст: %s\n", vlez);
+
+        // Бришење на излезната датотека
+        remove("vlez.txt");
+
+        exit(EXIT_SUCCESS);
+    }
+
+    return 0;
+}
+
+Да се напише Shell скрипта која ќе врши компајлирање и инсталирање на 
+дадена програма. Скриптата ги добива следниве нагодувања (опции) преку командна 
+линија:
+-cc <compiler>  се наведува компајлерот со кој ќе се компајлира извршната верзија a.out. 
+Доколку не се наведе компајлер, предефинирано се зема gcc
+-name <source_file>  се наведува изворната датотека што треба да се компајлира. 
+Доколку се изостави треба да се покаже порака за грешка.
+-startup  доколку се наведе оваа опција, извршната верзија а.out се поставува како 
+програма која се стартува на почеток на системот.
+Опциите можат да се наведат во било кој редослед од командна линија. Опцијата –startup 
+вклучува додавање на командата ./a.out на крајот од .bashrc датотеката во домашниот 
+директориум на корисникот. Доколку не постои .bashrc да се креира. Доколку постои 
+командата ./a.out во .bashrc датотеката, да не се додава уште еднаш. На крај, скриптата 
+треба да изврши инсталирање на програмата преку сместување во /usr/bin директориумот.
+#!/bin/bash
+
+# Променливи за дифолтни вредности
+compiler="gcc"
+source_file=""
+startup=false
+
+# Парсирање на командната линија
+while [ "$#" -gt 0 ]; do
+    case "$1" in
+        -cc)
+            if [ "$#" -gt 1 ]; then
+                compiler="$2"
+                shift
+            else
+                echo "Грешка: Недостига аргумент за -cc опцијата."
+                exit 1
+            fi
+            ;;
+        -name)
+            if [ "$#" -gt 1 ]; then
+                source_file="$2"
+                shift
+            else
+                echo "Грешка: Недостига аргумент за -name опцијата."
+                exit 1
+            fi
+            ;;
+        -startup)
+            startup=true
+            ;;
+        *)
+            echo "Непозната опција: $1"
+            exit 1
+            ;;
+    esac
+    shift
+done
+
+# Проверка дали е наведена изворната датотека
+if [ -z "$source_file" ]; then
+    echo "Грешка: Наведете изворна датотека со -name опцијата."
+    exit 1
+fi
+
+# Компајлирање на изворната датотека со зададениот компајлер
+$compiler "$source_file" -o a.out
+
+# Поставување на опцијата -startup
+if [ "$startup" = true ]; then
+    bashrc_path="$HOME/.bashrc"
+
+    # Проверка дали .bashrc постои и дали командата веќе е додадена
+    if [ ! -f "$bashrc_path" ] || ! grep -q "^\./a\.out" "$bashrc_path"; then
+        echo "./a.out" >> "$bashrc_path"
+        echo "Командата ./a.out е додадена во .bashrc"
+    else
+        echo "Командата ./a.out веќе е присутна во .bashrc"
+    fi
+fi
+
+# Инсталирање на програмата во /usr/bin
+sudo mv a.out /usr/bin/
+
+echo "Програмата е успешно компајлирана и инсталирана."
+
+
+Да се напише Python скрипта за проверка на плагијат. Проверката се прави така што, 
+скриптата како аргументи од командна линија добива имиња на две текстуални датотеки 
+за проверка. Датотеката треба да ги најде оние зборови кои се појавуваат повеќе од еднаш 
+и во двете датотеки т.е. доколку даден збор од едната датотека се појавува 2 или повеќе 
+пати во втората, да се испечати на екран. Зборовите за проверка да се сместуваат во хеш 
+поле, каде клучот е самиот збор, додека пак вредноста е бројот на појавувања. Во хеш 
+полето нема зборови што се појавуваат 0 или 1 пати во датотеките. На крај скриптата да 
+ги испечати зборовите што го задоволуваат условот за плагијат и процентот на детектиран 
+плагијат. Процентот се пресметува како сооднос помеѓу вкупниот број на детектирани
+различни зборови и вкупниот број на различни зборови на поголемата датотека. Секој збор 
+се состои од најмалку 3 алфа-нумерички знаци. 
+
+import re
+import sys
+
+def load_file(file_path):
+    """Чита содржина од текстуална датотека и враќа листа со зборови."""
+    with open(file_path, 'r', encoding='utf-8') as file:
+        content = file.read()
+        words = re.findall(r'\b\w{3,}\b', content.lower())
+        return words
+
+def detect_plagiarism(file1_words, file2_words):
+    """Наоѓа зборови што се појавуваат повеќе од еднаш во двете датотеки."""
+    plagiarism_words = {}
+    for word in set(file1_words):
+        if word in file2_words:
+            count1 = file1_words.count(word)
+            count2 = file2_words.count(word)
+            if count1 > 1 and count2 > 1:
+                plagiarism_words[word] = (count1, count2)
+
+    return plagiarism_words
+
+def calculate_percentage(plagiarism_words, total_words_file1, total_words_file2):
+    """Пресметува процент на детектиран плагијат."""
+    total_detected_words = sum(min(counts) for counts in plagiarism_words.values())
+    max_total_words = max(total_words_file1, total_words_file2)
+
+    if max_total_words == 0:
+        return 0
+
+    return (total_detected_words / max_total_words) * 100
+
+def main():
+    if len(sys.argv) != 3:
+        print("Користете: python plagiarism_checker.py <датотека1> <датотека2>")
+        sys.exit(1)
+
+    file1_path = sys.argv[1]
+    file2_path = sys.argv[2]
+
+    file1_words = load_file(file1_path)
+    file2_words = load_file(file2_path)
+
+    plagiarism_words = detect_plagiarism(file1_words, file2_words)
+
+    print("Зборови со детектиран плагијат:")
+    for word, (count1, count2) in plagiarism_words.items():
+        print(f"{word}: Датотека 1 - {count1} пати, Датотека 2 - {count2} пати")
+
+    percentage = calculate_percentage(plagiarism_words, len(file1_words), len(file2_words))
+    print(f"\nПроцент на детектиран плагијат: {percentage:.2f}%")
+
+if __name__ == "__main__":
+    main()
+
+
+Да се напише програма во C програмскиот јазик која ќе овозможи истовремено извршување 
+на иста команда. Програмот како аргумент на командна линија ја добива наредбата заедно 
+со аргументите на истата. Програмот треба да креира 5 деца процеси преку кои ќе ја 
+започне програмата да се извршува. Родител процесот дозволува максимално извршување 
+до 10 секунди на деца процесите. По 10 секунди, доколку некој од процесите сеуште 
+работи, родител процесот го убива дете процесот преку неговото PID (процесно ID). 
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <unistd.h>
+#include <sys/types.h>
+#include <sys/wait.h>
+
+int main(int argc, char *argv[]) {
+    if (argc < 2) {
+        fprintf(stderr, "Користете: %s <наредба> [аргументи...]\n", argv[0]);
+        exit(EXIT_FAILURE);
+    }
+
+    pid_t child_pid[5];
+
+    // Креирање на 5 деца процеси
+    for (int i = 0; i < 5; i++) {
+        child_pid[i] = fork();
+
+        if (child_pid[i] == -1) {
+            perror("Грешка при fork");
+            exit(EXIT_FAILURE);
+        }
+
+        if (child_pid[i] == 0) {
+            // Дете процес
+            execvp(argv[1], argv + 1);
+            perror("Грешка при извршување на наредбата");
+            exit(EXIT_FAILURE);
+        }
+    }
+
+    // Родител процес
+    sleep(10); // Дозволува извршување на деца процесите до 10 секунди
+
+    // Убивање на деца процесите
+    for (int i = 0; i < 5; i++) {
+        int status;
+        pid_t result = waitpid(child_pid[i], &status, WNOHANG);
+
+        if (result == 0) {
+            // Процесот сеуште работи
+            printf("Процесот со PID %d сеуште работи.\n", child_pid[i]);
+            kill(child_pid[i], SIGKILL); // Убивање на процесот
+        } else if (result == -1) {
+            perror("Грешка при waitpid");
+            exit(EXIT_FAILURE);
+        }
+    }
+
+    return 0;
+}
+
+
+Да се напише Python скрипта со име „prva.py“ која како аргументи добива најпрво збор кој ќе го 
+пребарува, опција (знаменце) и име на датотека во која ќе се прави пребарувањето. Скриптата треба да 
+го пребара зборот (што се праќа како прв аргумент) во зависност од опцијата (што се праќа како втор 
+аргумент) во датотеката (чие име се праќа како трет аргумент). Опцијата може да биде „l“, „w“ или „f“, 
+притоа опцијата „l“ значи дека треба да се вратат броевите од линиите во кои е пронајден зборот, 
+„w“ како резултат враќа колку зборови биле пронајдени пред зборот што се бара, и опцијата „f“ враќа 
+колку пати е пронајден зборот во датотеката. Доколку зборот го нема во датотеката, опцијата „l“ враќа -
+1, додека пак опциите „w“ и „f“ враќаат соодветно вредност 0. Зборовите се одделени еден од друг со 
+празно место. Доколку добие невалидна опција, скриптата прекинува со извршување.
+Пример: 
+dat.txt:
+Also when you use plain Lorem ipsum text, your design will look like a million other designs out there. 
+With Random Text Generator your designs will look more unique while still containing text which truly means 
+nothing.
+perl prva.plx will l dat.txt
+Резултат: 1 2
+perl prva.plx will w dat.txt
+Резултат: 10 24
+perl prva.plx will f dat.txt
+Резултат: 2
+
+
+import re
+import sys
+
+if __name__ == '__main__':
+    # Проверка на бројот на аргументи од командната линија
+    if len(sys.argv) < 3:
+        print("Потребни се најмногу 2 аргументи: python скрипта.py Дат1.txt Дат2.txt")
+        sys.exit(1)
+
+    # Земи ги имињата на датотеките од аргументите
+    dat1 = sys.argv[1]
+    dat2 = sys.argv[2]
+
+    # Читање на паровите од првата датотека
+    with open(dat1, 'r') as file1:
+        pairs = [line.strip().split() for line in file1]
+        print(pairs)
+    # Читање на текстот од втората датотека
+    with open(dat2, 'r') as file2:
+        text = file2.read()
+
+        #3 pati kje vrti programata za sekoj pair
+    for i in range(0,len(pairs)):
+        sentence = re.findall(fr'{pairs[i][0]}.*{pairs[i][1]}',text)
+        print(sentence)
+
+
+Да се напише SHELL скрипта која како аргумент добива име на ПЕРЛ скрипта, збор за 
+пребарување и листа од имиња на датотеки. Доколку не добие како прв аргумент име на ПЕРЛ 
+скрипта (аргумент што завршува на .plx) тогаш зема како име на скрипта „prva.plx“. Shell 
+скриптата треба да провери дали има ПЕРЛ скрипта со такво име во тековниот директориум 
+или поддиректориумите и доколку нема, завршува Shell скриптата со извршување. Доколку 
+постои ПЕРЛ скрипта со такво име (тековниот директориум или поддиректориумите), тогаш 
+Shell скриптата треба со помош на PERL скриптата, да најде и отпечати на екран, колку пати ќе 
+го пронајде зборот (што се праќа како втор аргумент на Shell) за сите датотеки што се праќаат
+како аргументи (од трет аргумент па натаму). На крај скриптата треба да отпечати колку
+вкупно бил пронајден зборот во сите датотеки. 
+Пример: 
+./prva.sh prva.plx will dat1.txt dat2.txt dat3.txt
+dat1.txt 7
+dat2.txt 0
+dat3.txt 12
+Vkupno: 19
+
+#!/bin/sh
+prvD=''
+vtorD=''
+if [ $# -eq 0 ] then
+exit 'poraka za greska'
+elif [ $# -eq 1 ] then
+prvD=$1
+vtorD='.'// $PWD
+else 
+prvD=$1
+vtorD=$2
+fi
+if [ $prvD -eq $vtorD ] then
+vtorD='.'// $PWD
+fi
+dat1 = $(ls -al $prvD | grep *.txt | head -1)
+dat2 = $(ls -al $vtorD | grep *.txt | head -1)
+
+echo $(perl_juni.plx $dat1 $dat2)
+
+Да се напише програма во C која работи со процеси и нитки. Програмата (главната
+нитка) како аргументи од командна линија добива збор што се пребарува и листа од 
+имиња на датотеки. Доколку не добие листа од датотеки од командна линија (добие 
+120
+мин.
+само збор за пребарување), програмата треба да му дозволи да внесе имиња на 3 
+датотеки од тастатура. Доколку нема ни збор за пребарување, најпрво го внесува зборот 
+од тастатура, а потоа имињата на 3те датотеки. За секоја датотека во која се прави 
+пребарување, се креира посебна нитка која го прави пребарувањето, притоа, на секоја 
+нитка ѝ се испраќа кој е зборот што треба да го пребарува и името на датотеката во која 
+треба да го прави пребарувањето. Секоја нитка го пребарува зборот во својата датотека, 
+и штом заврши, на екран го печати името на датотеката и колку пати се појавил зборот. 
+Откако ќе завршат сите нитки, главната нитка на екран печати, за секоја датотека 
+одделно, колку процентуално се појавил зборот во таа датотека (процент од вкупното 
+појавување на зборот во сите датотеки).
+
+#include <stdio.h>
+int main(int argc, char *argv[]){
+
+int X = atoi(argv[1]);
+int serial=(argc - 2) < 5; // -2 zatoa sto ima 2 vishok argumenti, nultiot shto e imeto na programata i prviot sho e X, preostanuvaat argc-2 naredbi
+
+int brNaredbi = argc-2;
+pid_t dete;
+pid_t deca[100];
+int i;
+char output_dat[30];
+
+if(serial){
+  for(i=0;i<brNaredbi;i++){
+    dete = fork();
+    if(dete==0)break;
+    else {waitpid(dete);deca[i]=dete;}// ceka tatkoto pred da kreira drugoto dete za da se ovozmozi serisko izvrshuvanje
+  }
+  if(dete==0){
+    // dete proces
+    int id = getpid();
+  itoa(id,output_dat,10); // od integer vo string
+  strcat(output_dat,'.txt'); // dodavanje .txt
+  int fd = open(output_dat,O_WRONLY);
+  dup2(fd,1); // se sto ke zapise dete procesot da odi vo taa datoteka
+    if(i==0){sleep(X);}// ako e prvoto dete
+    execlp(argv[i+2],argv[i+2],NULL);
+  }else {deca[i]=dete;}
+}else {
+  for(i=0;i<brNaredbi;i++){
+    dete = fork();
+    if(dete==0)break;
+  }
+  if(dete==0){
+    // dete proces
+  int id = getpid();
+  itoa(id,output_dat,10); // od integer vo string
+  strcat(output_dat,'.txt'); // dodavanje .txt
+  int fd = open(output_dat,O_WRONLY);
+  dup2(fd,1); // se sto ke zapise dete procesot da odi vo taa datoteka
+    sleep(X);
+    execlp(argv[i+2],argv[i+2],NULL);
+  }
+}
+for(i=0;i<brNaredbi;i++){
+  waitpid(deca[i]); // proveri dali zavrshilo, ako se uste raboti pocekaj go, ako e zavrsheno nema da blokira 
+  itoa(deca[i],output_dat,10); // od integer vo string
+  strcat(output_dat,'.txt'); // dodavanje .txt
+  dete = fork();
+  if(dete>0){execlp('cat','cat',output_dat,NULL);}// prikazi go na ekran, moze i na drug nacin ne mora vaka
+}
+return 0;
+}

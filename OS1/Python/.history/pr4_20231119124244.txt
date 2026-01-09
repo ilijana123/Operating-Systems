@@ -1,0 +1,5 @@
+command1 -arg1 -arg2 -arg4
+command2 -arg2
+command1 -arg7
+command3 -arg7
+command8 -arg5

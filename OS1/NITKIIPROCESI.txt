@@ -1,0 +1,1032 @@
+<----------------------KOLOKVIUMSKA-------------------->
+
+#include <pthread.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <time.h>
+#include <math.h>
+#include <string.h>
+#include <sys/wait.h>
+#include <sys/types.h>
+#include <unistd.h>
+int sekundi[100];
+pid_t deca[100];
+
+void *broi(void *t) {
+    int i = *((int *)t);
+    sekundi[i] = 0;
+    pid_t dete = deca[i];
+
+    while (1) {
+        int status;
+        pid_t result = waitpid(dete, &status, WNOHANG);
+
+        if (result == dete || result == -1) {
+            break;
+        }
+
+        sleep(1);
+        sekundi[i]++;
+    }
+
+    pthread_exit(NULL);
+}
+
+int main(int argc, char *argv[]) {
+    int data[100];
+    pthread_t nitki[100];
+    int pom;
+    char poms[100];
+    int n;
+    n = argc - 1;
+
+    for (int i = 0; i < n; i++) {
+        deca[i] = fork();
+
+        if (deca[i] == 0) {
+            // дете процес
+            execlp(argv[i + 1], argv[i + 1], NULL);
+            printf("Неуспешно се изврши наредбата %s\n", argv[i + 1]);
+            exit(1);
+        }
+    }
+
+    for (int i = 0; i < n; i++) {
+        data[i] = i;
+        pthread_create(&nitki[i], NULL, broi, (void *)&data[i]);
+    }
+
+    for (int i = 0; i < n; i++) {
+        pthread_join(nitki[i], NULL);
+    }
+
+    for (int i = 0; i < n; i++) {
+        for (int j = i + 1; j < n; j++) {
+            if (sekundi[i] > sekundi[j]) {
+                pom = sekundi[i];
+                sekundi[i] = sekundi[j];
+                sekundi[j] = pom;
+                strcpy(poms, argv[i]);
+                strcpy(argv[i], argv[j]);
+                strcpy(argv[j], poms);
+            }
+        }
+    }
+
+    for (int i = 0; i < n; i++) {
+        printf("Наредбата %s беше потребна %d секунди за извршување\n", argv[i + 1], sekundi[i]);
+    }
+
+    return 0;
+}
+
+
+<----------------------KOLOKVIUMSKA------------------------------->
+#include <stdio.h>
+int main(int argc, char *argv[]){
+
+int X = atoi(argv[1]);
+int serial=(argc - 2) < 5; // -2 zatoa sto ima 2 vishok argumenti, nultiot shto e imeto na programata i prviot sho e X, preostanuvaat argc-2 naredbi
+
+int brNaredbi = argc-2;
+pid_t dete;
+pid_t deca[100];
+int i;
+char output_dat[30];
+
+if(serial){
+  for(i=0;i<brNaredbi;i++){
+    dete = fork();
+    if(dete==0)break;
+    else {waitpid(dete);deca[i]=dete;}// ceka tatkoto pred da kreira drugoto dete za da se ovozmozi serisko izvrshuvanje
+  }
+  if(dete==0){
+    // dete proces
+    int id = getpid();
+  itoa(id,output_dat,10); // od integer vo string
+  strcat(output_dat,'.txt'); // dodavanje .txt
+  int fd = open(output_dat,O_WRONLY);
+  dup2(fd,1); // se sto ke zapise dete procesot da odi vo taa datoteka
+    if(i==0){sleep(X);}// ako e prvoto dete
+    execlp(argv[i+2],argv[i+2],NULL);
+  }else {deca[i]=dete;}
+}else {
+  for(i=0;i<brNaredbi;i++){
+    dete = fork();
+    if(dete==0)break;
+  }
+  if(dete==0){
+    // dete proces
+  int id = getpid();
+  itoa(id,output_dat,10); // od integer vo string
+  strcat(output_dat,'.txt'); // dodavanje .txt
+  int fd = open(output_dat,O_WRONLY);
+  dup2(fd,1); // se sto ke zapise dete procesot da odi vo taa datoteka
+    sleep(X);
+    execlp(argv[i+2],argv[i+2],NULL);
+  }
+}
+for(i=0;i<brNaredbi;i++){
+  waitpid(deca[i]); // proveri dali zavrshilo, ako se uste raboti pocekaj go, ako e zavrsheno nema da blokira 
+  itoa(deca[i],output_dat,10); // od integer vo string
+  strcat(output_dat,'.txt'); // dodavanje .txt
+  dete = fork();
+  if(dete>0){execlp('cat','cat',output_dat,NULL);}// prikazi go na ekran, moze i na drug nacin ne mora vaka
+}
+return 0;
+}
+
+
+<----------------------KOLOKVIUMSKA------------------------------->
+
+#include <stdio.h>
+int main(int argc, char *argv[]){
+
+int X = atoi(argv[1]);
+int serial=(argc - 2) < 5; // -2 zatoa sto ima 2 vishok argumenti, nultiot shto e imeto na programata i prviot sho e X, preostanuvaat argc-2 naredbi
+
+int brNaredbi = argc-2;
+pid_t dete;
+pid_t deca[100];
+int i;
+char output_dat[30];
+
+if(serial){
+  for(i=0;i<brNaredbi;i++){
+    dete = fork();
+    if(dete==0)break;
+    else {waitpid(dete);deca[i]=dete;}// ceka tatkoto pred da kreira drugoto dete za da se ovozmozi serisko izvrshuvanje
+  }
+  if(dete==0){
+    // dete proces
+    int id = getpid();
+  itoa(id,output_dat,10); // od integer vo string
+  strcat(output_dat,'.txt'); // dodavanje .txt
+  int fd = open(output_dat,O_WRONLY);
+  dup2(fd,1); // se sto ke zapise dete procesot da odi vo taa datoteka
+    if(i==0){sleep(X);}// ako e prvoto dete
+    execlp(argv[i+2],argv[i+2],NULL);
+  }else {deca[i]=dete;}
+}else {
+  for(i=0;i<brNaredbi;i++){
+    dete = fork();
+    if(dete==0)break;
+  }
+  if(dete==0){
+    // dete proces
+  int id = getpid();
+  itoa(id,output_dat,10); // od integer vo string
+  strcat(output_dat,'.txt'); // dodavanje .txt
+  int fd = open(output_dat,O_WRONLY);
+  dup2(fd,1); // se sto ke zapise dete procesot da odi vo taa datoteka
+    sleep(X);
+    execlp(argv[i+2],argv[i+2],NULL);
+  }
+}
+for(i=0;i<brNaredbi;i++){
+  waitpid(deca[i]); // proveri dali zavrshilo, ako se uste raboti pocekaj go, ako e zavrsheno nema da blokira 
+  itoa(deca[i],output_dat,10); // od integer vo string
+  strcat(output_dat,'.txt'); // dodavanje .txt
+  dete = fork();
+  if(dete>0){execlp('cat','cat',output_dat,NULL);}// prikazi go na ekran, moze i na drug nacin ne mora vaka
+}
+return 0;
+}
+
+
+<----------------------KOLOKVIUMSKA------------------------------->
+
+#include<stdlib.h>
+#include<stdio.h>
+#include<sys/wait.h>
+#include<sys/types.h>
+#include<pthread.h>
+#include <time.h>
+#include <math.h>
+int niza[100];
+typedef struct{
+    int l,k;
+} prati;
+void *promeni(void *t)
+{
+    prati p=*((prati*)t);
+    for(int i=0;i<p.k;i++)
+    { 
+       int z=rand()%100;
+       niza[z]+=p.l; 
+    }
+    pthread_exit(NULL);
+}
+int main()
+{
+    pid_t dete=fork();
+    int N,K,kolku=0,rc;
+    scanf("%d",&N);
+    dete=fork(); 
+    if(dete>0)
+    { 
+        wait(NULL);
+        printf("Zavrsi deteto\n");
+        pthread_exit(NULL);
+    }
+    else
+    {
+        pthread_t nitki[N];
+        prati t[N];
+        for(int i=0;i<100;i++)
+        {
+            niza[i]=0;
+        }
+        for(int i=0;i<N;i++)
+        {
+            if(i<N/2)
+            {
+                t[i].l=1;
+            }
+            else
+            {
+                t[i].l=-1;
+            }
+            t[i].k=rand()%500;
+            rc=pthread_create(&nitki[i],NULL,promeni,(void *)&t);
+        }
+        for(int i=0;i<100;i++)
+        {
+            if(niza[i])
+            {
+                kolku++;
+            }
+        }
+    printf("Ima %d takvi elementi ",kolku);
+    pthread_exit(NULL);
+  }
+  return 0;
+}
+
+
+<----------------------NITKI PR1------------------------------->
+#include<pthread.h>
+#include<stdio.h>
+#define NUM_THREADS 5
+void *PrintHello(void *threadid)
+{
+    pthread_t t=pthread_self();
+    long *tid;
+    tid=(long*)threadid;
+    printf("Hello World! It's me, thread #%u!\n",t);
+    pthread_exit(NULL);
+}
+int main(int argc,char *argv[])
+{
+    pthread_t threads[NUM_THREADS];
+    int rc;
+    long t;
+    for(t=0;t<NUM_THREADS;t++)
+    {
+        printf("In main creating thread %ld\n",t);
+        rc=pthread_create(&threads[t],NULL,PrintHello,(void*)&t);
+        if(rc)
+        {
+            printf("ERROR; return code from Pthread_create is          %d\n",rc);
+            return -1;
+        }
+    }
+    pthread_exit(NULL);
+}
+
+
+<----------------------NITKA PR2------------------------------->
+
+#include<pthread.h>
+#include<stdlib.h>
+#include<stdio.h>
+#include<math.h>
+int niza[1000];
+int maxg[10];
+void *generiraj(void *t)
+{
+    int id=*((int*)t);
+    for(int i=id*100;i<id*100+100;i++)
+    {
+        niza[i]=rand()%10000;
+        pthread_exit(NULL);
+    }
+    pthread_exit(NULL);
+}
+void *prebaraj(void *t)
+{
+    int id=*((int *)t);
+    int max=niza[id*100];
+    for(int i=id*100;i<id*100+100;i++)
+    {
+        if(niza[i]>max)
+        {
+            max=niza[i];
+            maxg[id]=max;
+            pthread_exit(NULL);
+        }
+    }
+}
+int main()
+{
+    pthread_t nitki[10];
+    int rc,t[10],i;
+    for(i=0;i<10;i++)
+    {
+        t[i]=i;
+        rc=pthread_create(&nitki[i],NULL,generiraj,(void*)&t[i]);
+    }
+    for(i=0;i<10;i++)
+    {
+        pthread_join(nitki[i],NULL);
+    }
+    for(i=0;i<10;i++)
+    {
+        rc=pthread_create(&nitki[i],NULL,prebaraj,(void*)&t[i]);
+    }
+    for(int i=0;i<10;i++)
+    {
+        pthread_join(nitki[i],NULL);
+    }
+    int max=maxg[0];
+    for(i=0;i<10;i++)
+    {
+        if(maxg[i]>max)
+        {
+            max=maxg[i];
+        }
+    }
+    printf("Najgolemiot broj e %d",max);
+    return 0;
+}
+
+
+<-----------------------------------------PR NITKA------------------------>
+
+#include <pthread.h> 
+#include <stdio.h>
+#include <stdlib.h>
+#include <time.h>
+#include <math.h>
+#define NUM_THREADS 10 
+int niza[1000];
+int maxg[10];
+void *generiraj(void *t)
+{
+int i;
+long tid = (long)t;
+pthread_t ttid = pthread_self(); srand(time(NULL));
+printf("Thread %ld start generating\n",tid); 
+for (i=tid*100; i<tid*100+100; i++)
+{
+niza[i] = rand()%10000; 
+}
+pthread_exit((void*) t);
+ }
+
+void *prebaraj(void *t) {
+int i,rc=1,cycles=0;
+long tid = (long)t;
+void *status;
+printf("Thread %ld start searching\n",tid);
+int max = niza[tid*100];
+for(i =tid*100;i<tid*100+100;i++){
+  if(niza[i]>max){max=niza[i];}
+}
+maxg[tid]=max;
+pthread_exit((void*) t);
+}
+
+ int main (int argc, char *argv[]) {
+pthread_t threads[10]; int rc1,rc2;
+long t;
+void *status;
+for(t=0; t<NUM_THREADS; t++) {
+printf("Main: creating thread %ld\n", t);
+rc1 = pthread_create(&threads[t], NULL, generiraj, (void *)t);
+if (rc1) {
+printf("ERROR; return code from pthread_create() is %d\n", rc1); exit(-1);
+}
+}
+for(t=0; t<NUM_THREADS; t++) {
+rc1 = pthread_join(threads[t], &status);
+if (rc1) {
+printf("ERROR; return code from pthread_join() is %d\n", rc1);
+exit(-1);
+}
+printf("Main: completed join with thread %ld having a status of %ld\n",t,(long)status);
+ }
+for(t=0; t<NUM_THREADS; t++) {
+printf("Main: creating thread %ld\n", t);
+rc1 = pthread_create(&threads[t], NULL, prebaraj, (void *)t);
+if (rc1) {
+printf("ERROR; return code from pthread_create() is %d\n", rc1); exit(-1);
+}
+}
+for(t=0; t<NUM_THREADS; t++) {
+rc1 = pthread_join(threads[t], &status);
+if (rc1) {
+printf("ERROR; return code from pthread_join() is %d\n", rc1);
+exit(-1);
+}
+printf("Main: completed join with thread %ld having a status of %ld\n",t,(long)status);
+ }
+ 
+ int max = maxg[0];
+ for(t=0;t<10;t++){
+   if(maxg[t]>max){max=maxg[t];}
+ }
+ printf("Najgolemiot element e %d\n",max);
+pthread_exit(NULL);
+ }
+
+
+
+ <------------------PR NITKA---------------------------------------->
+ #include <stdio.h>
+#include <pthread.h>
+void*do_loop(void* data)
+{
+    int i;
+    int j;
+    int me=*((int*)data); /*reden br na nitka, ne e TID*/
+    for(i=0;i<10;i++)
+        for(j=0;j<500000;j++)
+        {
+            printf("'%d'-Got'%d'\n",me,i);
+        }/*uspesno zavrsuvanje na nitkta*/
+        pthread_exit(NULL);
+}
+int main(int argc,char *argv[])
+{
+    int thr_id;/*reden br na nitka*/
+    pthread_t p_thread; /*struktura na nitkata*/
+    int a=1; /*poraka do nitka 1*/
+    int b=1; /*poraka do nitka 2*/
+    thr_id=pthread_create(&p_thread,NULL,do_loop,(void*)&a);
+    do_loop((void*)&b);
+    return 0;
+}
+
+
+
+ <----------------------KOLOKVIUMSKA------------------------------->
+#include <pthread.h>
+#include <stdio.h>
+#include <unistd.h>
+#include <signal.h>
+#include <sys/wait.h>
+#include <stdlib.h>
+#include <string.h>
+#include <ctype.h>
+char dat[30];
+int mali[100],golemi[100];
+void *prebaraj(void *data){
+int i = *((int *)data);
+int from = i*10; // 40
+int to = i*10+10; // 50
+char c;
+mali[i]=0;
+golemi[i]=0;
+printf("ja sum nitka %d i treba da prebaruvam od %d do %d\n",i,from,to);
+FILE *fp = fopen(dat,"r");
+if(fp==NULL){printf("nitka %d ne uspea da otvori dat %s\n",i,dat);}
+while((c=fgetc(fp))!=EOF){
+if(c=='\n'){
+if(from>0){
+from--;
+to--;
+}
+else {
+to--;
+if(to==0){break;}
+}
+}
+else {
+if(from==0&&to>0){
+if(isalpha(c)){
+if(isupper(c)){mali[i]++;}
+else {golemi[i]++;}
+}
+}
+}
+}
+// printf("nitkata %d najde %d golemi i %d mali\n",i,golemi[i],mali[i]);
+pthread_exit(NULL);
+}
+int main(int argc, char *argv[]){
+pthread_t nitki[100];
+int data[10];
+char c;
+int linii=0,j;
+if(argc < 2){printf("premalku argumenti"); return 0;}
+strcpy(dat,argv[1]);
+FILE *fp = fopen(argv[1],"r");
+if(fp==NULL){printf("ne mozam da ja otvoram datotekata");return 0;}
+while((c=fgetc(fp))!=EOF){
+if(c=='\n'){linii++;};
+}
+fclose(fp);
+int brN = linii%10!=0?linii/10+1:linii/10;
+printf("Vo datotekata %s ima %d linii i kje kreiram %d nitki\n",dat,linii,brN);
+for(j=0;j<brN;j++){
+data[j]=j;
+pthread_create(&nitki[j],NULL,prebaraj,(void *)&data[j]);
+}
+for(j=0;j<brN;j++){
+pthread_join(nitki[j],NULL);
+}
+printf("zavrshija site nitki");
+int vkg=0,vkm=0;
+for(j=0;j<brN;j++){
+printf("nitkata %d najde %d golemi i %d mali\n",j,golemi[j],mali[j]);
+vkg+=golemi[j];
+vkm+=mali[j];
+}
+printf("vkupno golemi %d vkupno mali %d\n",vkg,vkm);
+return 0;
+}
+
+
+<----------------------PROCESI JUNI-------------------------->
+
+#include <stdio.h>
+int main(int argc, char *argv[]){
+
+int X = atoi(argv[1]);
+int serial=(argc - 2) < 5; // -2 zatoa sto ima 2 vishok argumenti, nultiot shto e imeto na programata i prviot sho e X, preostanuvaat argc-2 naredbi
+
+int brNaredbi = argc-2;
+pid_t dete;
+pid_t deca[100];
+int i;
+char output_dat[30];
+
+if(serial){
+  for(i=0;i<brNaredbi;i++){
+    dete = fork();
+    if(dete==0)break;
+    else {waitpid(dete);deca[i]=dete;}// ceka tatkoto pred da kreira drugoto dete za da se ovozmozi serisko izvrshuvanje
+  }
+  if(dete==0){
+    // dete proces
+    int id = getpid();
+  itoa(id,output_dat,10); // od integer vo string
+  strcat(output_dat,'.txt'); // dodavanje .txt
+  int fd = open(output_dat,O_WRONLY);
+  dup2(fd,1); // se sto ke zapise dete procesot da odi vo taa datoteka
+    if(i==0){sleep(X);}// ako e prvoto dete
+    execlp(argv[i+2],argv[i+2],NULL);
+  }else {deca[i]=dete;}
+}else {
+  for(i=0;i<brNaredbi;i++){
+    dete = fork();
+    if(dete==0)break;
+  }
+  if(dete==0){
+    // dete proces
+  int id = getpid();
+  itoa(id,output_dat,10); // od integer vo string
+  strcat(output_dat,'.txt'); // dodavanje .txt
+  int fd = open(output_dat,O_WRONLY);
+  dup2(fd,1); // se sto ke zapise dete procesot da odi vo taa datoteka
+    sleep(X);
+    execlp(argv[i+2],argv[i+2],NULL);
+  }
+}
+for(i=0;i<brNaredbi;i++){
+  waitpid(deca[i]); // proveri dali zavrshilo, ako se uste raboti pocekaj go, ako e zavrsheno nema da blokira 
+  itoa(deca[i],output_dat,10); // od integer vo string
+  strcat(output_dat,'.txt'); // dodavanje .txt
+  dete = fork();
+  if(dete>0){execlp('cat','cat',output_dat,NULL);}// prikazi go na ekran, moze i na drug nacin ne mora vaka
+}
+return 0;
+}
+<----------------------KOLOKVIUMSKA-------------------->
+#include<stdlib.h>
+#include<stdio.h>
+#include<sys/wait.h>
+#include<sys/types.h>
+#include<pthread.h>
+#include<math.h>
+int niza[1000];
+int odgovor[10];
+void *prebaraj(void *id)
+{
+    int i=*((int*)id);
+    int found,odgovori[10];
+    printf("Jas sum nitka %d i treba da prebaruvam od %d do %d\n",
+    i,i*100,i*100+100);
+    for(int j=i*100;j<i*100+100;j++)
+    {
+        if(niza[j]==0)
+        {
+            found++;
+        }
+    }
+    odgovori[i]=found;
+    printf("Jas susm nitka %d i najdvov %d\n",i,found);
+}
+int main()
+{
+    pid_t deteP,deteN;
+    pthread_t nitki[10];
+    pid_t deca[10];
+    int found;
+    int thread_data[10];
+    for(int i=0;i<1000;i++)
+    {
+        niza[i]=rand()%10;
+    }
+    deteP=fork();
+    if(deteP==0)
+    {
+        for(int i=0;i<10;i++)
+        {
+            deca[i]=fork();
+            if(deca[i]==0)
+            {
+                break;
+            }
+        if(i<10)
+        {
+            found=0;
+            printf("Jas sum dete %d i prebaruvam %d od  do           %d\n",i*100,i*100+100);
+             for(int j=i*100;j<i*100+100;j++)
+            {
+                if(niza[j]==0)
+                {
+                    found++;
+                }
+            }
+            printf("Zavrsi so prebaruvanjeto deteto so ID=%d i najde %d",i,found);
+           FILE *fp=fopen("com.txt","a+");
+            if(fp==NULL)
+            {
+                printf("Dete procesot %d ne uspea da ja otvori datotekata"); return 0;
+            }
+            fprintf(fp,"%d",found);
+            fclose(fp);
+            }
+    else
+    {
+        for(int i=0;i<10;i++) {wait(NULL);}
+        int vkupno=0;
+        FILE *fp=fopen("com.txt","r");
+        if(fp==NULL)
+        {
+            printf("Dete procesot %d ne uspea da ja otvori datotekata\n",i);
+            return 0;
+        }
+        for(int j=0;j<10;j++)
+        {
+            fscanf(fp,"%d",&found);
+            printf("Pronajdeno: %d\n",found);
+            vkupno+=found;
+        }
+        fclose(fp);
+        printf("DETE PRocesi gi doceka site da zavrsat. Vkupno pronajdeno %d\n",vkupno);
+        }
+}
+}
+    else
+    {
+        deteN=fork();
+        if(deteN==0)
+       {
+        for(int j=0;j<10;j++)
+        {
+            thread_data[j]=j;
+            pthread_create(&nitki[j],NULL,prebaraj,(void*)(thread_data+j));
+        }
+        for(int j=0;j<10;j++)
+        {
+            pthread_join(nitki[j],NULL);
+        }
+        int vkupno=0;
+         for(int j=0;j<10;j++)
+        {
+            vkupno=vkupno+odgovor[j];
+        }
+        printf("JAs sum dete nitki i gi docekav site nitki da zvrsat.Vkupno pronajdeno e %d\n",vkupno);      
+    }
+     else
+     {  wait(NULL)==deteP ? printf("PRVO PROCESI\n") :              printf("PRVO NITKI\n");
+        wait(NULL);
+        printf("Roditelot gi doceka dvete deca da zavrsat i toj zavrsuva\n");
+        }
+}
+    return 0;
+}
+
+
+
+
+
+<-----------------PRIMER1------------------------------------------------->
+
+
+#include <stdio.h>
+#include <unistd.h>
+#include <sys/types.h>
+#include <sys/wait.h>
+int main() 
+{
+    pid_t id1;
+    pid_t id2;
+    pid_t id3;
+    pid_t tatko = getpid();
+    pid_t dete;
+    int chekaj = 3;
+    printf("Moeto ID e %ld\n", (long)getpid());
+    printf("Tatko mi ima ID %ld\n", (long)getppid());
+    id1 = fork();
+    if (id1 == 0) 
+        printf("Jas sum prvo dete proces so ID %ld i ParentID %ld\n", (long)getpid(), (long)tatko);
+    else {
+        printf("Jas sum tatkoto so proces ID %ld i ParentID %ld\n", (long)getpid(), (long)getpid());
+        id2 = fork();
+        if (id2 == 0) 
+            printf("Jas sum vtoro dete proces so ID %ld i parentID %ld\n", (long)getpid(), (long)tatko);
+        else {
+            printf("Jas sum tatkoto so proces ID %ld i ParentID %ld\n", (long)getpid(), (long)getpid());
+            id3 = fork();
+            if (id3 == 0) 
+                printf("as sum treto dete proces so ID %ld i parentID %ld\n", (long)getpid(), (long)tatko);
+            else {
+                printf("Jas sum tatkoto so proces ID %ld i parentID %ld\n", (long)getpid(), (long)getpid());
+                while (chekaj) {
+                    if ((dete = wait(NULL)) != -1) {
+                        printf("docekav dete so proces id %ld\n", (long)dete);
+                        chekaj--;
+                    }
+                }
+            }
+        }
+    }
+    return 0;
+}
+
+
+<-------------------------PRIMER2----------------------------------->
+
+#include<stdio.h>
+#include<unistd.h>
+#include<sys/types.h>
+#include<sys/wait.h>
+#include<string.h>
+int main(int argc, char *argv[])
+{
+    pid_t dete;
+    pid_t tatko;
+    int chekaj=1;
+    if(argv[argc-1][strlen(argv[argc-1])-1]=='%')
+    {
+        chekaj=0;
+        argv[argc-1][strlen(argv[argc-1])-1]='\0';
+    }
+    else if(argv[argc-1][0]=='%')
+    {
+        chekaj=0;
+        argv[argc-1][0]='\0';
+    }
+    dete=fork();
+    if(dete==0)
+    {//dete proces
+        execv(argv[1],&argv[1]);
+        printf("Ne uspea povikot\n");
+    }
+    else 
+    {//tatko proces
+        if(chekaj) 
+        {
+            waitpid(dete,NULL,0); 
+            printf("dochekav dete\n");
+        }
+        else 
+        {
+          printf("Ne chekam\n");
+        }
+    }
+    return 0;
+}
+
+
+
+<---------------------PRIMER3------------------------>
+#include<stdio.h>
+#include<unistd.h>
+#include<sys/types.h>
+#include<sys/wait.h>
+#include<string.h>
+int main(int argc, char *argv[])
+{
+    pid_t dete;
+    pid_t tatko;
+    pid_t status=0;
+    dete=fork();
+    int sekundi=0;
+    if(dete==0)
+    {
+        execv(argv[1],&argv[1]);
+        printf("Ne uspea povikot\n");
+    }
+    else
+    {
+        while(status==0)
+        {
+            printf("Se izvrsuva %d sekundi\n",sekundi);
+            sleep(1);
+            sekundi++;
+            status=waitpid(dete,NULL,WNOHANG);
+        }
+    }
+    return 0;
+}
+
+
+
+<------------------------KOLOK2023---------------------->
+
+#include <string.h>
+#include <ctype.h>
+#include<stdio.h>
+#include<stdlib.h>
+#include<sys/wait.h>
+#include<sys/types.h>
+#include<pthread.h>
+#define NUM_THREADS 10
+typedef struct {
+char zbor[20];
+char dat[20];
+int i;
+}info;
+int ret[100];
+void *funk(void *t){
+info x = *((info *)t);
+FILE *f = fopen(x.dat,"r");
+if(f==NULL){
+printf("ne mozam da ja otvoram datotekata\n");
+}
+int iw=0,z=0;
+char c,zbor[20]; 
+
+ret[x.i]=0;
+while((c=fgetc(f))!=EOF){
+if(isalpha(c)){
+if(iw==0){iw=1;}
+zbor[z++]=c;
+}
+else {
+if(iw){
+iw=0;
+zbor[z]=0;
+z=0;
+if(strcmp(zbor,x.zbor)==0){
+ret[x.i]++;
+}
+}
+}
+}
+fclose(f);
+pthread_exit(NULL);
+}
+
+int main(int argc,char *argv[]){
+pthread_t nitki[100];
+info lista[100];
+int N,i;
+char zbor[20];
+char datoteki[3][20];
+if(argc>2){
+N = argc-2;
+for(i=0;i<N;i++){
+strcpy(lista[i].zbor,argv[1]);
+strcpy(lista[i].dat,argv[i+2]);
+lista[i].i=i;
+pthread_create(&nitki[i],NULL,funk,(void *)&lista[i]);
+}
+float vkupno=0.0;
+for(i=0;i<N;i++){
+pthread_join(nitki[i],NULL);
+vkupno+=ret[i];
+}
+for(i=0;i<N;i++){
+printf("Datotekata %s e najdena %f procenti \n",argv[i+2],(ret[i]/vkupno)*100);
+}
+}else {
+if(argc==1){
+printf("Vnesi go zborot za prebaruvanje\n");
+scanf("%s",zbor);
+}else {
+strcpy(zbor,argv[1]);
+}
+printf("Vnesi tri datoteki\n");
+scanf("%s%s%s",datoteki[0],datoteki[i],datoteki[2]);
+N=3;
+for(i=0;i<N;i++){
+strcpy(lista[i].zbor,zbor);
+strcpy(lista[i].dat,datoteki[i]);
+lista[i].i=i;
+pthread_create(&nitki[i],NULL,funk,(void *)&lista[i]);
+}
+float vkupno=0.0;
+for(i=0;i<N;i++){
+pthread_join(nitki[i],NULL);
+vkupno+=ret[i];
+}
+for(i=0;i<N;i++){
+printf("Datotekata %s e najdena %f procenti \n",argv[i+2],(ret[i]/vkupno)*100);
+}
+}
+return 0;
+}
+
+<----------------------MATRICA------------------------>
+#include <stdio.h>
+#include<stdlib.h>
+#include<string.h>
+#include<sys/wait.h>
+#include<sys/types.h>
+#include<ctype.h>
+int check(int a,int b)
+{
+    return abs(a-b)>0;
+}
+typedef struct
+{
+    int x,y; #koordinati na mca
+    int size;#golemina na mca
+}data;
+void *funk(void *x)
+{
+    data d=*((data *)x);
+    int i,j,proverka;
+    for(i=d.x;i<d.x+d.size;i++)
+    {
+        for(j=d.y;j<d.y+d.size;j++)
+        {
+            proverka=1;
+            if(i==d.x){
+            //prva redica
+            if(matrica[i][j]!=matrica[i][j+1]){proverka=0;}
+            if(j!=d.y+size-1 && j!=0)
+            {
+                if(check(matrica[i][j],matrica[i+1][j+1]) || check(matrica[i][j],matrica[i][j+1])); {proverka=0;}  
+            }
+            else if(j!=0)
+            {
+                if(check(matrica[i][j],matrica[i+1][j]) || check(matrica[i][j],matrica[i][j-1]));  {proverka=0;}
+            }
+            else
+            {
+                if(check(matrica[i][j],matrica[i+1][j+1])  {proverka=0;}
+            }
+                
+            }
+        }
+        if(proverka==1)
+        {
+            printf("mat[%d][%d] = %d\n",i,j,matrica[i][j]);
+        }
+    }
+    pthread_exit(NULL);
+}
+int matrica[1096][1080]
+int main(int argc,char *argv[)
+{
+    pthread_t nitki[100];
+    data d[100];
+    pid_t dete;
+    int i,N,j;
+    if(argc<3)
+    {
+        printf("Nema dovolno argumenti\n");
+        return 0;
+    }
+    FILE *fp=fopen(argv[1],"r")
+    if(fp==NULL) { printf("Ne moze da se otvori datotekata\n") return 0;}
+    for(i=0;i<1096;i++)
+    {
+        for(i=0;i<1080;i++)
+        {
+            matrica[i][j]=fgetc(fp);
+        } 
+            
+    } 
+    fclose(fp); 
+    N=atoi(argv[2]);
+    for(i=0;i<N;i++)
+    {
+        printf("Vnese gi koordinatite na podmatricata i dimenzijata\n");
+        scanf("%d %d %d",&d[i].x,&d[i].y,&d[i].size);
+        pthread_create(&nitki[i],NULL,funk,(void*));
+    }
+     for(i=0;i<N;i++)
+    {
+        pthread_join(nitki[i],NULL);
+    }  
+
+}
+

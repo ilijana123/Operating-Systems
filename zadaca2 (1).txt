@@ -1,0 +1,50 @@
+#include <stdlib.h>
+#include <stdio.h>
+#include <stdint.h>
+#include <time.h>
+#include <threads.h>
+
+int threadFunction(void* data)
+{
+	int32_t id = *(int32_t*)data;
+	printf("nitka br. %d e kreirana\n", id);
+
+	uint64_t threadSeed = time(NULL) ^ id;
+    int r = rand() % 10;
+	// int32_t n = lcg64_temper(&threadSeed) % 20 + 1;
+	thrd_sleep(&(struct timespec){ .tv_sec = r }, NULL); // Sleep for a random number of seconds.
+    printf("spijam %d sekundi\n" , r);
+	printf("nitka br. %d zavrshi\n", id);
+	return 0;
+}
+
+
+int main(void)
+{
+	const size_t NUM_THREADS = 5;
+
+	int32_t threadData[NUM_THREADS];
+	thrd_t threads[NUM_THREADS];
+
+	// Initialize data for each thread.
+	for (size_t i = 0; i < NUM_THREADS; ++i)
+	{
+        	threadData[i] = i;
+	}
+
+	// Create the threads.
+	for (size_t i = 0; i < NUM_THREADS; ++i)
+	{
+		if (thrd_create(threads+i, threadFunction, threadData+i) != thrd_success)
+		{
+			printf("%zu-th greshka pri kreiranje na nitka\n", i);
+            		return 1;
+		}
+	}
+
+	// Wait for all threads to complete.
+	for (size_t i = 0; i < NUM_THREADS; ++i)
+		thrd_join(threads[i], NULL);
+
+	return 0;
+}

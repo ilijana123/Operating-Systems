@@ -1,0 +1,31 @@
+#!/bin/bash
+
+datoteka=$1 #datoteka prv pozicionen argument
+echo 
+if [  $# -ne 0  ]
+    then
+	if [ -f "${datoteka}" ]
+        then
+		echo "$datoteka e datoteka";
+        cat $1
+	
+	else
+		echo "$datoteka ne e datoteka";
+	exit 1
+	fi
+else 
+	echo "ne e vnesen argument ja prebaruvame datotekata naredbi.txt";
+	datoteka1='naredbi.txt'
+    if [ ! -f $PWD/$datoteka1 ]
+        then
+        baraj=$(find $PWD -name "${datoteka1}")
+        if [ -f "${baraj}" ]
+            then
+	        cp $baraj -t $PWD/
+            cat $PWD/$datoteka1
+    else
+        echo "datotekata ${datoteka1} ne e pronajdena";
+    fi
+    
+fi
+fi	

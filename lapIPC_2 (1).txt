@@ -1,0 +1,66 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <sys/types.h>
+#include <sys/stat.h>
+#include <sys/shm.h>
+#include <unistd.h>
+#include <fcntl.h>
+#include <string.h>
+
+
+int main()
+{
+    //zemam tipot da mi e 0, 1 ili 2
+    int tip = atoi(argv[1]);
+    pid_t dete;
+    int i, fd, broj, dolz, j;
+    char *mem;
+
+    fd=open("dat.txt", CRD_WR);
+    dete=fork();
+
+    if(dete==0)//dete
+    {
+        if(tip==0){
+            broj=rand()%10+1;
+            mem=mmap(NULL, 1000, PROT_WRITE, MAP_SHARED, fd, 0);
+            scanf("%s", mem);//vnesuva poraka vo dat.txt
+            sleep(broj);
+            munmap(mem, 1000);
+        }
+
+        if(tip==1){
+            sleep(5);
+            mem=mmap(NULL, 1000, PROT_WRITE, MAP_SHARED, fd, 0);
+            for(j=0; j<strlen(mem); j++)
+            {
+                mem[j]='0';
+            }
+
+            fd=open("dat.txt", O_WRONLY);
+
+            write(fd, pom, 1000);
+            close(fd);
+        }
+
+        if(tip==2){
+            broj=rand()%10+1;  
+            mem=mmap(NULL, 1000, PROT_READ, MAP_SHARED, fd, 0);
+		 dolz=strlen(mem);
+            if(mem[dolz-1]=='1')
+                {
+                    mem[dolz-1]==null;
+                    printf("%s", mem);
+                }
+		 sleep(broj);
+            munmap(mem, 1000);
+        }
+    }
+
+    else//roditel
+    {
+        wait(NULL);
+    }
+
+    return 0;
+}

@@ -1,0 +1,38 @@
+import re
+import sys
+
+words=[]
+naredbi=[]
+argumenti=[]
+if(len(sys.argv)<3):
+    print("Ve molam vnesete validni argumenti")
+else:
+    file1=sys.argv[1]
+    file2=sys.argv[2]
+    with open(file1,"r") as dat:
+        lines=dat.readlines()
+
+    for line in lines:
+        sline=line.strip()
+        if sline:
+            words.extend(sline.split(" "))
+
+for i in range(len(words)):
+    if words[i].startswith("-"):
+        argumenti.append(words[i])   
+    else:
+        if words[i] not in naredbi:
+            naredbi[words[i]]=[]
+        naredbi[words[i]].extend(argumenti)
+
+
+for command,arguments in naredbi.items():
+    print(f"{command} {''.join(arguments)}")
+
+            
+
+            
+
+
+
+

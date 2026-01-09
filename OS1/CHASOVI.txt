@@ -1,0 +1,670 @@
+<-------------NITKI--------------------->
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <pthread.h>
+#include <semaphore.h>
+#include <cstring>
+#include <ctype.h>
+#include <stdio.h>
+#include <unistd.h>
+
+sem_t semaphore;
+
+int counter=0;
+
+void *nishki(void *arg)
+{
+
+
+    for(int i=0;i<100000;i++)
+    {
+        sem_wait(&semaphore);//samo 1 niska moze da izvrshuva
+        counter++;
+        sem_post(&semaphore);//od tuka pa nadole pak moze da ima niski
+    }
+
+
+}
+
+int main(int argc, char *argv[])
+{
+
+    pthread_t thread;//promenliva
+    pthread_t thread2;//promenliva
+    pthread_t thread3;//promenliva
+
+    sem_init(&semaphore,0,1);
+
+    pthread_create(&thread,NULL, nishki,NULL);
+    pthread_create(&thread2,NULL, nishki,NULL);
+    pthread_create(&thread3,NULL, nishki,NULL);
+
+    pthread_join(thread,NULL); //cheka wait
+    pthread_join(thread2,NULL);
+    pthread_join(thread3,NULL);
+
+
+    printf("%d",counter);
+    return 0;
+}
+
+
+
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <pthread.h>
+#include <semaphore.h>
+#include <cstring>
+#include <ctype.h>
+#include <stdio.h>
+#include <unistd.h>
+
+struct ThreadData{
+    int startrow;
+    int endrow;
+    FILE *filepointer;
+};
+
+
+void *nitki(void *arg)
+{
+    struct ThreadData* threadData = (struct ThreadData*)arg;
+    FILE *fileptr = threadData->filepointer;
+    int firstrow=threadData->startrow;
+    int lastrow = threadData->endrow;
+
+    //fgets i chitate i barate kolku ima mali i golemi bukvi
+
+}
+
+
+
+<---------------------------NITKI-------------------->
+int main(int argc, char *argv[])
+{
+    FILE *input_file = fopen(argv[1],"r");
+
+    char string[100];
+    int lines=0;
+    while (fgets(string,99,input_file)!=NULL)
+    {
+        lines++;
+    }
+
+    //58
+    int num_threads = lines / 10;//5
+    if(lines%10!=0)
+    {
+        num_threads++;//
+    }
+
+    pthread_t threads[num_threads];
+    struct ThreadData threadDataArray[num_threads];
+
+    for(int i=0;i<num_threads;i++)
+    {
+        threadDataArray[i].filepointer = input_file;
+        threadDataArray[i].startrow = i*10;//0, 10, 20, 30
+        threadDataArray[i].endrow = i*10 + 9;//23
+        if(threadDataArray[i].endrow>=lines)
+        {
+            threadDataArray[i].endrow = lines-1;//23-1
+        }
+        pthread_create(&threads[i],NULL,nitki,(void*)&threadDataArray[i]);
+    }
+
+
+    for(int i=0;i<num_threads;i++)
+    {
+        pthread_join(threads[i],NULL);
+    }
+
+    printf("%d %d\n",golemibukvi,malibukvi);
+
+    return 0;
+}
+
+
+
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <sys/wait.h>
+
+void execute()
+{
+        int suma=0;
+        int i;
+        for(i=0;i<5;i++)
+        {
+                suma+=i;
+                printf("po red e %d\n",i);
+                sleep(1);
+        }
+}
+
+
+
+<----------------------CHAS-------------------------------------->
+int main()
+{
+        pid_t pid = fork();
+
+        if(pid==0)
+        {
+                printf("vo momentov izvrshuva deteto\n");
+                execute();
+        }
+        else if(pid>0)
+        {
+                wait(NULL); //se dodeka ne zavrshi EDNO DETE ne prodolzuvaj
+                printf("izvrshuva roditel\n");
+        }
+
+
+//      if(pid>0)
+//      {
+//              printf("jas sum roditelot %d a roditel mene mi e %d\n",getpid(),getppid());
+//      }
+//      else if(pid==0) //process dete
+//      {
+//              printf("jas sum deteto %d a roditel mi e %d\n",getpid(),getppid());
+//      }
+
+//      printf("hello\n");
+        return 0;
+}
+
+
+<------------------VALUTI--------------------->
+import re
+import sys
+
+#!/python/py
+
+
+#$ 14.24354
+#rp 15.7
+#$ 20.352
+
+dollarsum=0
+chfsum=0
+
+
+def extract(file_name):
+    global dollarsum,chfsum
+
+    with open(file_name,'r') as file:
+        content = file.read()
+        # $ 1245.325
+        currencies= re.findall(r'\$ \d+\.\d+|Rp \d+\.\d+ |CHF \d+\.\d+',content)#regex
+
+        # print(currencies)
+        for i in currencies:
+            if str(i).__contains__("$"):
+                dollarsum = dollarsum + float(str(i).split(" ")[1])
+            elif str(i).__contains__("CHF"):
+                chfsum = chfsum + float(str(i).split(" ")[1])
+        print(dollarsum)
+        print(chfsum)
+
+
+if __name__ == "__main__":
+
+
+    #main.py file1 file2
+    for file_name in sys.argv[1:]:
+        extract(file_name)
+
+    denari =0
+    denari = denari + dollarsum*55.4
+    denari = denari + chfsum * 30
+
+    print(denari)
+
+
+<---------------------------LAB21------------------------------>
+#include <stdio.h>
+#include <stdlib.h>
+#include <unistd.h>
+#include <sys/wait.h>
+#include <ctype.h>
+#include <string.h>
+
+int vowels =0;
+int consonants=0;
+
+int countLetters(char* content) {
+    int letters=0;
+    int i;
+    char c;
+    for (i = 0; i<strlen(content); i++)
+      {
+        c = content[i];
+        if ((c >= 'a' && c <= 'z') || (c>='A' && c<='Z'))
+        {
+                letters++;
+        }
+     }
+   return letters; //brojot na bukvi vo daden red go vrakja
+}
+
+void countervowels(char* content)
+{
+          int letters=0;
+    int i;
+    char c;
+    for (i = 0; i<strlen(content); i++)
+      {
+        c = tolower(content[i]);
+        if (c == 'a' ||  c == 'e' || c=='u' || c=='o' || c=='i')
+        {
+                letters++;
+        }
+     }
+   vowels+=letters;//vo taa redica izbroil tolku bukvui samoglaski i soberi gi vo global
+}
+
+void counterconsonants(char* content)
+{
+          int letters=0;
+    int i;
+    char c;
+    for (i = 0; i<strlen(content); i++)
+      {
+        c = tolower(content[i]);
+        if (c != 'a' && c!='e' && c!='u' && c!='i' && c!='o' && isalpha(c))
+        {
+                letters++;
+        }
+     }
+   consonants+=letters;//soberi gi vo taa
+}
+
+int main(int argc, char *argv[]) {
+    if (argc != 2) {
+        printf("Usage: %s <filename>\n", argv[0]);
+        return 1;
+    }
+    char line[1001];
+    int vkupni_bukvi=0;
+
+    pid_t child1;
+
+    child1 = fork();
+
+    if(child1>0)
+    {
+        pid_t child2=fork();
+        if(child2>0)
+        {
+            FILE *file = fopen(argv[1], "r");
+                if (file == NULL) {
+                perror("Error opening file");
+                return 1;
+                }
+
+        while (fgets(line, 1000, file) != NULL)
+         {
+              vkupni_bukvi+=countLetters(line);
+              printf("hey");
+         }
+                wait(NULL);
+                wait(NULL);
+                printf("od tatko procesot imame %d bukvi\n",vkupni_bukvi);
+        }
+        else if(child2==0)
+        {
+                FILE *file = fopen(argv[1], "r");
+                if (file == NULL) {
+                perror("Error opening file");
+                return 1;
+                }
+
+           while (fgets(line, 1000, file) != NULL)
+             {
+                counterconsonants(line);
+             }
+            printf("od vtoroto dete imame %d bukvi consonanti\n",consonants);
+        }
+    }else if(child1==0)
+        {
+            FILE *file = fopen(argv[1], "r");
+                if (file == NULL) {
+                perror("Error opening file");
+                return 1;
+                }
+
+           while (fgets(line, 1000, file) != NULL)
+           {
+                countervowels(line);
+           }
+           printf("od child2 %d\n",vowels);
+        }
+
+    //fclose(file);
+    return 0;
+}
+
+<----------------------LAB22---------------------------------------->
+#include <stdio.h>
+#include <stdlib.h>
+#include <unistd.h>
+#include <sys/wait.h>
+#include <time.h>
+
+int main() {
+    int K;
+    printf("Enter the number of commands to execute: ");
+    scanf("%d", &K);
+    getchar();
+    char c;
+    char command[100];
+    char arg1[100], arg2[100], arg3[100];
+    pid_t pid[K];
+    int status;
+    int i=0;
+    for (i = 0; i < K; i++) {
+        printf("Enter command %d: \n", i + 1);
+        //gets(command);
+        fgets(command,99,stdin);
+        //scanf("%s",command);
+        //printf("Enter argument 1 for command %d: \n", i + 1);
+        //scanf("%s", arg1);
+        //printf("Enter argument 2 for command %d: \n", i + 1);
+        //scanf("%s", arg2);
+        //printf("Enter argument 3 for command %d: \n", i + 1);
+        //scanf("%s", arg3);
+        pid[i] = fork();
+        srand(time(NULL));
+        if (pid[i] == 0) {
+            int T = rand()%10 + 1;
+            printf("Child %d executing command %d after sleeping for %d seconds...\n", getpid(), i + 1, T);
+            sleep(T);
+            //execlp(command, command, arg1, arg2, arg3, NULL);
+            system(command);
+            //printf("%s",command);
+            exit(0);
+        }
+    }
+    for (i = 0; i < K; i++) {
+        wait(NULL);
+    }
+    printf("All child processes have finished. Parent process exiting...\n");
+    return 0;
+}
+
+<------------------------PYTHON VEZBANJE------------------------>
+
+# This is a sample Python script.
+
+# Press Shift+F10 to execute it or replace it with your code.
+# Press Double Shift to search everywhere for classes, files, tool windows, actions, and settings.
+import sys
+import re
+
+
+def print_hi(name):
+    # Use a breakpoint in the code line below to debug your script.
+    print(f'Hi, {name}')  # Press Ctrl+F8 to toggle the breakpoint.
+
+def funkcija(lista):
+    # lista = [100,200,300,400,500]
+    zbir =0
+    for i in lista:
+        zbir+=i
+
+    # lista[0],lista[2] = lista[2], lista[0]
+
+
+    #zadacha 1.
+
+    print(lista[int(len(lista)/2)])
+    return lista
+
+# Press the green button in the gutter to run the script.
+if __name__ == '__main__':
+
+    x = "ova e rechenica"
+    y=15
+    z=13
+
+
+    # if z>=1 and z<=15:
+    #     print(z)
+    #
+    # for i in range(0,100):
+    #     print(i)
+
+    # zbor = str(y)
+    #
+    # print(type(zbor))
+
+    # lista = ['hi','1',2,'314']
+
+    # lista.append("hello world")
+
+    # lista.append(13)
+
+    # mnozestvo = {'hello world'} #imutable
+
+    # print(lista[:-2])
+
+    # print(len(lista))
+
+    # for x in lista:
+    #     print(str(x) + " hi")
+
+    # lista.sort(reverse=False)
+
+    # print(lista)
+
+    # dirctory = {"model": "mercedes", "year": 1994}
+
+    #key : value
+
+    # print(dirctory['mercedes'])
+
+    # lista= [123,432,432]
+    # print(funkcija(lista))
+
+
+    # text = "meeting schedules on 2023-5467-154564 and 2022-05-14 for project planning 34543665436453"
+
+    #ispechatete gi datumite od ovoj text
+
+
+    #words = re.split(" ",text)
+    #
+    # dates = re.findall(r'\d{}-\d{4}-\d{6}',text)
+    # print(dates)
+    # text2= "email me at john.doe@example.com or jane_smith@gmail.com.org please"
+
+    #sdpifjsdpifvladimir.ivanovski5@mgil.comsdifisdfh
+
+    #Za doma da ne pocnuva na tocka da ne pocnuva
+
+
+    # emails = re.findall(r'[a-z._]+@[a-z.]+\b', text2)
+    # print(words)
+
+    # if(str(emails[0])[0].startswith(".")):
+    #     emails[0] = ""
+
+    # if str(emails[0]).__contains__("doe"):
+    #     print(emails[0])
+    # print(emails)
+
+    if 2 >len(sys.argv):
+        print("error")
+        exit() #da zavrshi cel askritpa
+
+    for index in range(1,int(len(sys.argv)/2)):
+        if sys.argv[index] == (sys.argv[len(sys.argv)-index]):
+            continue
+        else:
+            temp = sys.argv[index]
+            sys.argv[index] = sys.argv[len(sys.argv)-index]
+            sys.argv[len(sys.argv)-index] = temp
+
+
+    print(sys.argv[1:])
+
+
+<---------------------KOLOK-------------------------->
+#!/bin/bash
+
+
+niza=`find . -type f -name "*\.sh"`
+
+for file in $niza
+do
+        #$file -> ./task1.sh
+        echo "$file" | sed 's/\.\///' >> stat_shell.txt
+        echo "$file" >> stat_shell.txt
+        variables=$(cat $file | grep -o "\$[a-zA-Z_0-9]*" | sort -u | wc -l)
+        granenja=`cat $file | grep -oE "for | while | if" | wc -l`
+        kompleksnost=$(($variables + $granenja))
+
+        echo "$variables" >> stat_shell.txt
+        echo "$granenja" >> stat_shell.txt
+        echo "$kompleksnost" >> stat_shell.txt
+        #./$name >> izlez.txt
+done
+
+<------------------------------------KOLOK2017------------------------------>
+
+Да се напише SHELL скрипта која ги листа сите датотеки од тековниот директориум. Потоа, зема две по 
+две датотеки од листата датотеки и ги праќа како влезни аргументи на повикот на PERL скриптата од 
+задача 1. Резултатот од секој повик на PERL Скриптата се запишува во датотека креирана од спој на 
+имињата на двете датотеки кои се праќаат на PERL Скриптата, притоа се запишува во продолжение 
+(append).
+
+#!/bin/bash
+
+# Листање на датотеките во тековниот директориум
+files=($(ls))
+
+# Поминување низ листата датотеки по две по две
+for ((i=0; i<${#files[@]}; i+=2))
+do
+  # Земање на две датотеки
+  file1=${files[$i]}
+  file2=${files[$((i+1))]}
+
+  # Креирање на име за излезната датотека
+  output_file="${file1}_${file2}_output.txt"
+
+  # Повик на PERL скриптата од задача 1 со две датотеки како влезни аргументи
+  perl_script_output=$(perl script1.pl "$file1" "$file2")
+
+  # Запишување на излезот од PERL скриптата во излезната датотека
+  echo "$perl_script_output" >> "$output_file"
+done
+
+
+<------------------------------------KOLOK2017------------------------------>
+
+Да се напише програма во C која работи со процеси и нитки. Главната програма (родител процесот) 
+треба да креира дете процес, на кого ќе му прати низа од 100 цели броеви. Дете процесот најпрво треба 
+да ја пополни низата од 100 цели броеви со нули. Потоа, дете процесот треба да креира N нитки (N се 
+внесува од тастатура во родител процесот), притоа на секоја нитка дете процесот и испраќа (како 
+аргумент) случаен позитивен цел број „К“ (најмногу 500). Секоја нитка прави „К“ промени во низата и 
+потоа завршува со работа. Секоја една промена во низата значи случајно одбирање на еден елемент од 
+низата и менување на неговата вредност. Првата половина од нитките ја менуваат вредноста на 
+елементот со зголемување на неговата вредност за 1, додека пак втората половина на нитките ја 
+намалуваат вредноста на елементот за 1. Откако ќе завршат со работа сите нитки, главната нитка (дете 
+процесот) печати на екран колку елементи од низата ја имаат променето својата вредност (т.е. не се 
+повеќе нула). Родител процесот завршува откако дете процесот ќе заврши. Генерирањето на случајни 
+броеви се прави со помош на функцијата rand( ). 
+БОНУС: Проверката колку елементи од низата ја имаат променето својата вредност да ја прави родител 
+процесот.
+
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <pthread.h>
+#include <unistd.h>
+
+#define ARRAY_SIZE 100
+
+int array[ARRAY_SIZE];
+
+// Структура за пренос на параметри на нитката
+typedef struct {
+    int* array;
+    int K;
+} ThreadParams;
+
+// Функција која прави промени во низата
+void* modifyArray(void* params) {
+    ThreadParams* threadParams = (ThreadParams*)params;
+    int K = threadParams->K;
+    int* array = threadParams->array;
+
+    for (int i = 0; i < K; i++) {
+        int index = rand() % ARRAY_SIZE; // Случаен избор на индекс
+        if (i < K / 2) {
+            array[index]++; // Зголеми вредност за 1 за првата половина од нитките
+        } else {
+            array[index]--; // Намали вредност за 1 за втората половина од нитките
+        }
+    }
+
+    pthread_exit(NULL);
+}
+
+int main() {
+    srand(time(NULL));
+
+    // Креирање на дете процес
+    pid_t child_pid = fork();
+
+    if (child_pid < 0) {
+        fprintf(stderr, "Грешка при креирање на дете процес\n");
+        return 1;
+    } else if (child_pid == 0) {
+        // Дете процес
+
+        // Пополнување на низата со нули
+        for (int i = 0; i < ARRAY_SIZE; i++) {
+            array[i] = 0;
+        }
+
+        int N;
+        printf("Внесете број на нитки (N): ");
+        scanf("%d", &N);
+
+        // Креирање на нитки
+        pthread_t threads[N];
+        ThreadParams threadParams = {array, 500};
+
+        for (int i = 0; i < N; i++) {
+            pthread_create(&threads[i], NULL, modifyArray, (void*)&threadParams);
+        }
+
+        // Чекање на завршување на сите нитки
+        for (int i = 0; i < N; i++) {
+            pthread_join(threads[i], NULL);
+        }
+
+        // Пребројување на елементите со променета вредност
+        int modifiedCount = 0;
+        for (int i = 0; i < ARRAY_SIZE; i++) {
+            if (array[i] != 0) {
+                modifiedCount++;
+            }
+        }
+
+        printf("Број на елементи со променета вредност: %d\n", modifiedCount);
+
+        exit(0);
+    } else {
+        // Родител процес
+        wait(NULL); // Чекање на завршување на дете процесот
+    }
+
+    return 0;
+}
